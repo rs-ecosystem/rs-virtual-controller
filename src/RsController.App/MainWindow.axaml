@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RsController.App.MainWindow"
+        Title="RS Controller" Icon="/Assets/icon.ico"
+        Width="700" Height="640" MinWidth="680" MinHeight="420"
+        Background="{StaticResource Page}" WindowStartupLocation="CenterScreen">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer>
+      <StackPanel Margin="24,20" Spacing="14">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+          <StackPanel Spacing="3" VerticalAlignment="Center">
+            <TextBlock x:Name="Headline" FontSize="22" FontWeight="SemiBold" />
+            <TextBlock x:Name="OffText" Classes="muted"
+                       Text="Your controllers work the way Windows normally sees them. Nothing is converted or hidden." />
+          </StackPanel>
+          <ToggleSwitch x:Name="ActiveSwitch" Grid.Column="1" OnContent="On" OffContent="Off" VerticalAlignment="Top"
+                        AutomationProperties.Name="Convert controllers to Xbox" />
+        </Grid>
+
+        <Border x:Name="DriverNotice" Classes="notice">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+            <TextBlock x:Name="DriverText" VerticalAlignment="Center" />
+            <Button x:Name="InstallDriver" Grid.Column="1" Content="Install driver" Classes="accent" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <Border x:Name="HideNotice" Classes="notice">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+            <TextBlock x:Name="HideText" VerticalAlignment="Center" />
+            <Button x:Name="InstallHidHide" Grid.Column="1" Content="Install HidHide" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <Border x:Name="PlainNotice" Classes="notice">
+          <TextBlock x:Name="PlainText" />
+        </Border>
+
+        <Border x:Name="EmptyState" Classes="card" Padding="18,40">
+          <StackPanel Spacing="8" HorizontalAlignment="Center">
+            <TextBlock Text="Connect your controller" FontSize="17" FontWeight="SemiBold" TextAlignment="Center" />
+            <TextBlock x:Name="EmptyText" Classes="muted" TextAlignment="Center" MaxWidth="420" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel x:Name="Cards" Spacing="14" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="24,10">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="20">
+        <CheckBox x:Name="Autostart" Content="Start with Windows" />
+        <CheckBox x:Name="HideOriginal" Grid.Column="1" Content="Hide original controller from games" />
+        <Button x:Name="CopyReport" Grid.Column="3" Content="Copy report" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RsController.App.StickPanel">
+  <StackPanel Spacing="4">
+    <TextBlock x:Name="TitleText" FontWeight="SemiBold" />
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+      <TextBlock Text="Sensitivity" VerticalAlignment="Center" />
+      <Slider x:Name="Sensitivity" Grid.Column="1" SmallChange="5" LargeChange="25" VerticalAlignment="Center" />
+      <TextBlock x:Name="SensitivityText" Grid.Column="2" Classes="muted" Width="42" TextAlignment="Right" VerticalAlignment="Center" />
+    </Grid>
+    <CheckBox x:Name="InvertY" Content="Invert up and down" />
+    <CheckBox x:Name="InvertX" Content="Invert left and right" />
+  </StackPanel>
+</UserControl>

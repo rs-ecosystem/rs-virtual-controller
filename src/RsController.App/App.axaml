@@ -1,0 +1,41 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RsController.App.App"
+             Name="RS Controller"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Page" Color="#14161A" />
+    <SolidColorBrush x:Key="Card" Color="#1D2026" />
+    <SolidColorBrush x:Key="Line" Color="#2C313A" />
+    <SolidColorBrush x:Key="Muted" Color="#A3ABB8" />
+    <SolidColorBrush x:Key="Good" Color="#5BD17A" />
+    <SolidColorBrush x:Key="Warn" Color="#F2B84B" />
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#3FAE5F" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource Card}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="18" />
+    </Style>
+    <Style Selector="Border.notice">
+      <Setter Property="Background" Value="#2A2519" />
+      <Setter Property="BorderBrush" Value="#5C4A20" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,10" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:RsController.App"
+             x:Class="RsController.App.ControllerCard">
+  <Border Classes="card">
+    <StackPanel Spacing="14">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="3">
+          <TextBlock x:Name="NameText" FontSize="17" FontWeight="SemiBold" />
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Ellipse x:Name="StatusDot" Width="8" Height="8" VerticalAlignment="Center" />
+            <TextBlock x:Name="StatusText" Classes="muted" />
+          </StackPanel>
+        </StackPanel>
+        <ToggleSwitch x:Name="EnabledSwitch" Grid.Column="1" OnContent="Convert" OffContent="Convert" VerticalAlignment="Top" />
+      </Grid>
+
+      <Border x:Name="GuessNotice" Classes="notice">
+        <TextBlock Text="This model is not in the database, so its layout is a best guess. Press every button and compare with the picture. Fix a wrong one in Customize, or choose Set up buttons if many are wrong." />
+      </Border>
+
+      <StackPanel x:Name="Live" Spacing="14">
+        <app:PadView x:Name="Pad" HorizontalAlignment="Center" MaxWidth="420" />
+        <Grid x:Name="Tuning" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+          <TextBlock Text="Stick deadzone" VerticalAlignment="Center" />
+          <Slider x:Name="DeadzoneSlider" Grid.Column="1" Minimum="0" Maximum="40" SmallChange="1" LargeChange="5" VerticalAlignment="Center" />
+          <TextBlock x:Name="DeadzoneText" Grid.Column="2" Classes="muted" Width="38" TextAlignment="Right" VerticalAlignment="Center" />
+          <Button x:Name="ResetButton" Grid.Column="3" Content="Use automatic layout" />
+          <Button x:Name="WizardButton" Grid.Column="4" Content="Set up buttons" />
+          <Button x:Name="CustomizeButton" Grid.Column="5" Content="Customize" />
+        </Grid>
+
+        <StackPanel x:Name="CustomizePanel" Spacing="14">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" MinHeight="44">
+            <StackPanel Spacing="3" VerticalAlignment="Center">
+              <TextBlock x:Name="ChangePrompt" FontSize="16" FontWeight="SemiBold" />
+              <TextBlock x:Name="ChangeMessage" Classes="muted" />
+            </StackPanel>
+            <Button x:Name="CancelChangeButton" Grid.Column="1" Content="Cancel" VerticalAlignment="Center" />
+          </Grid>
+          <StackPanel x:Name="ChangeList" Spacing="6" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="28">
+            <app:StickPanel x:Name="LeftStick" Title="Left stick" />
+            <app:StickPanel x:Name="RightStick" Grid.Column="1" Title="Right stick" />
+          </Grid>
+          <TextBlock Classes="muted" FontSize="12" Text="Lower sensitivity is finer near the centre, higher reacts sooner. Pushing all the way always gives full speed." />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button x:Name="DoneButton" Content="Done" Classes="accent" />
+            <Button x:Name="ResetCustomizingButton" Content="Reset all changes" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel x:Name="WizardPanel" Spacing="12" Margin="0,8">
+        <TextBlock x:Name="WizardStep" Classes="muted" />
+        <TextBlock x:Name="WizardPrompt" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock x:Name="WizardMessage" Foreground="{StaticResource Warn}" />
+        <ProgressBar x:Name="WizardProgress" Height="4" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button x:Name="SkipButton" Content="Skip this one" />
+          <Button x:Name="CancelButton" Content="Cancel" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

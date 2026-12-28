@@ -2,7 +2,7 @@
 /dist
 /.tools
 /shared/native
-Windows/generated
-bin/
-obj/
+/Windows/generated
+/Windows/bin/
+/Windows/obj/
 .DS_Store

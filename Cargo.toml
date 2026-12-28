@@ -4,7 +4,7 @@ resolver = "3"
 
 [workspace.package]
 # The version of everything: core, app, helper and installer. Change it with scripts/bump.sh.
-version = "0.6.0"
+version = "0.6.1"
 edition = "2024"
 rust-version = "1.90"
 

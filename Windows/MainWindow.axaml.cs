@@ -26,6 +26,7 @@ public partial class MainWindow : Window
         HideOriginal.Changed += on => core.Send(new Event.SetHideOriginal(on));
         Helper.Changed += on => core.Send(new Event.SetHelper(on));
         Autostart.Changed += on => core.Send(new Event.SetAutostart(on));
+        OpenLicences.Click += (_, _) => core.Send(new Event.SelectTab(Tab.Licences));
         Uninstall.Click += (_, _) => core.Send(new Event.Uninstall());
         CopyReport.Click += (_, _) => core.Send(new Event.CopyReport());
         foreach (var (button, appearance) in Themes()) button.Click += (_, _) => core.Send(new Event.SetAppearance(appearance));
@@ -74,12 +75,16 @@ public partial class MainWindow : Window
             ShowLabels(v.Labels);
             // Pages take their words when they are made.
             _shownPage = null;
+            Licences.Content = null;
         }
         RenderSidebar(v);
         ControllersPage.IsVisible = v.Tab == Tab.Controllers;
         SettingsPage.IsVisible = v.Tab == Tab.Settings;
+        Licences.IsVisible = v.Tab == Tab.Licences;
+        if (v.Credits is null) Licences.Content = null;
+        else Licences.Content ??= new LicencesPage(_core, v.Credits) { MaxWidth = 640 };
         if (v.Tab == Tab.Settings) RenderSettings(v);
-        else RenderGamepad(v);
+        else if (v.Tab == Tab.Controllers) RenderGamepad(v);
     }
 
     void ShowLabels(Labels l)
@@ -98,12 +103,13 @@ public partial class MainWindow : Window
         (ThemeSystem.Content, ThemeLight.Content, ThemeDark.Content) = (l.ThemeSystem, l.ThemeLight, l.ThemeDark);
         HelpTitle.Text = l.Help;
         (UninstallTitle.Text, UninstallDetail.Text, Uninstall.Content) = (l.UninstallTitle, l.UninstallDetail, l.Uninstall);
+        (LicencesTitle.Text, LicencesDetail.Text, OpenLicences.Content) = (l.Licences, l.LicencesDetail, l.Open);
         (ReportTitle.Text, ReportDetail.Text) = (l.Report, l.ReportDetail);
     }
 
     void RenderSidebar(ViewModel v)
     {
-        SettingsTab.IsChecked = v.Tab == Tab.Settings;
+        SettingsTab.IsChecked = v.Tab != Tab.Controllers;
         GamepadsLabel.Text = v.GamepadsTitle;
         NoGamepads.IsVisible = v.Gamepads.Count == 0;
         foreach (var gone in _gamepads.Keys.Except(v.Gamepads.Select(g => g.Key)).ToList())
@@ -120,8 +126,8 @@ public partial class MainWindow : Window
                 item.Selected += () => _core.Send(new Event.SelectGamepad(g.Key));
                 Gamepads.Children.Insert(Math.Min(i, Gamepads.Children.Count), item);
             }
-            // The settings page is open instead of a gamepad.
-            if (v.Tab == Tab.Settings) g.Selected = false;
+            // The settings are open instead of a gamepad.
+            if (v.Tab != Tab.Controllers) g.Selected = false;
             item.Show(g, v.Labels);
         }
     }

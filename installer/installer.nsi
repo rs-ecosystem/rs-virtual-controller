@@ -1,4 +1,4 @@
-; The Windows installer. Built by scripts/windows.sh, which passes VERSION, APP and OUTPUT.
+; The Windows installer. Built by scripts/windows.sh, which passes VERSION, APP, LICENCES and OUTPUT.
 ;
 ; It installs for the signed-in user, without administrator rights. The first page depends on what
 ; is already there: install, update (this is newer) or replace (this is the same or older).
@@ -309,6 +309,7 @@ Section "Install"
   Call WaitForFile
   SetOutPath "$INSTDIR"
   File "/oname=${PROGRAM}" "${APP}"
+  File "/oname=Licences.txt" "${LICENCES}"
   ; .NET unpacks some libraries here, once for each version.
   RMDir /r "$TEMP\.net\${ID}"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -532,6 +533,7 @@ Section "Uninstall"
   StrCpy $File "$INSTDIR\${PROGRAM}"
   Call un.WaitForFile
   Delete "$INSTDIR\${PROGRAM}"
+  Delete "$INSTDIR\Licences.txt"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR" ; only if empty
   RMDir /r "$TEMP\.net\${ID}"

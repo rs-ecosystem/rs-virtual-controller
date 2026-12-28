@@ -108,6 +108,15 @@
               <Button x:Name="CopyReport" Grid.Column="1" Classes="outline sm" VerticalAlignment="Center" />
             </Grid>
           </Border>
+          <Border Classes="group" Margin="0,4,0,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14,12">
+              <StackPanel Spacing="2">
+                <TextBlock x:Name="LicencesTitle" Classes="sm" />
+                <TextBlock x:Name="LicencesDetail" Classes="xs muted" />
+              </StackPanel>
+              <Button x:Name="OpenLicences" Grid.Column="1" Classes="outline sm" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
           <Border x:Name="UninstallGroup" Classes="group" Margin="0,4,0,0">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14,12">
               <StackPanel Spacing="2">
@@ -121,5 +130,7 @@
         </StackPanel>
       </StackPanel>
     </ScrollViewer>
+
+    <ScrollViewer x:Name="Licences" Grid.Column="1" Padding="40,32" />
   </Grid>
 </Window>

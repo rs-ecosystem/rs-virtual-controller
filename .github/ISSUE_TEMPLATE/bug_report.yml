@@ -1,0 +1,24 @@
+name: Bug
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: The steps in order help most. "Connected the gamepad, opened the app, turned on the virtual controller, then…"
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: In which game or program?
+      placeholder: Leave empty if it is about the app itself
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: The text of **Settings › Copy report**. It has no serial number in it.
+      render: text
+    validations:
+      required: true

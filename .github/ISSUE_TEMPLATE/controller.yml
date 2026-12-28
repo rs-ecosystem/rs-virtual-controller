@@ -1,0 +1,36 @@
+name: My controller
+description: Tell how your controller does, good or bad. No bug needed.
+title: "Controller: "
+labels: [controller]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Which controller, and how is it connected?
+      placeholder: Rexus GX300, Bluetooth
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How does it do?
+      options:
+        - Everything works
+        - Works after I changed the mapping
+        - Some buttons or sticks do not work
+        - It does not appear in the app
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: The text of **Settings › Copy report**. It holds the mapping, so others get it automatically one day. It has no serial number in it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: What did you change, and in which games did you try it?

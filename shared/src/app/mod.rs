@@ -5,6 +5,7 @@
 //! [`ViewModel`] and sends events.
 
 mod clipboard;
+mod credits;
 mod customize;
 mod engine;
 mod names;
@@ -21,6 +22,7 @@ use facet::Facet;
 use serde::{Deserialize, Serialize};
 
 pub use clipboard::ClipboardRequest;
+pub use credits::{Credit, CreditsView};
 pub use customize::*;
 pub use engine::{EngineReply, EngineRequest};
 pub use testing::*;
@@ -60,6 +62,8 @@ pub enum Tab {
     #[default]
     Controllers,
     Settings,
+    /// Opened from the settings.
+    Licences,
 }
 
 #[derive(Facet, Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]

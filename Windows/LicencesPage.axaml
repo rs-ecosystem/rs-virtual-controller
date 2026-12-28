@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RsVirtualController.Components" x:Class="RsVirtualController.LicencesPage">
+  <StackPanel Spacing="20">
+    <c:PageHeader x:Name="Header" />
+    <Border Classes="card" Padding="16">
+      <StackPanel Spacing="12">
+        <TextBlock x:Name="OwnText" Classes="sm" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="TextsButton" Classes="sm" />
+          <Button x:Name="SourceButton" Classes="outline sm" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <StackPanel Spacing="8">
+      <TextBlock x:Name="IncludedTitle" Classes="xs medium muted" />
+      <Border Classes="group"><StackPanel x:Name="Included" /></Border>
+    </StackPanel>
+    <StackPanel Spacing="8">
+      <TextBlock x:Name="SeparateTitle" Classes="xs medium muted" />
+      <Border Classes="group"><StackPanel x:Name="Separate" /></Border>
+    </StackPanel>
+    <TextBlock x:Name="TrademarksText" Classes="xs muted" />
+  </StackPanel>
+</UserControl>

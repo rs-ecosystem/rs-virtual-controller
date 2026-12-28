@@ -10,6 +10,7 @@
     <!-- The version is the one in Cargo.toml. -->
     <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../Cargo.toml')), '(?m)^version = "([0-9.]+)"').Groups[1].Value)</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Copyright>Copyright (c) 2026 Rs Ecosystem. MIT licence.</Copyright>
     <Product>Rs Virtual Controller</Product>
     <AssemblyTitle>Rs Virtual Controller</AssemblyTitle>
     <ApplicationIcon>Assets/icon.ico</ApplicationIcon>

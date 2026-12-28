@@ -19,6 +19,7 @@ cp $files/RsVirtualController $files/*.dylib "$app/Contents/MacOS/"
 # Beside it is enough; the other place only exists where it was built.
 install_name_tool -delete_rpath "$PWD/shared/native/osx-arm64" "$app/Contents/MacOS/libshared.dylib"
 cp macos/icon.icns "$app/Contents/Resources/"
+scripts/licences.sh "$app/Contents/Resources/Licences.txt"
 sed "s/@VERSION@/$version/" macos/Info.plist >"$app/Contents/Info.plist"
 
 identity=${RS_SIGN_IDENTITY:--}

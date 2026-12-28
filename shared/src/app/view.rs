@@ -3,6 +3,7 @@
 use facet::Facet;
 use serde::{Deserialize, Serialize};
 
+use super::credits::{self, CreditsView};
 use super::customize::{self, CustomizeView};
 use super::testing::{self, TestView};
 use super::{Appearance, LanguageChoice, Model, OutputChoice, Tab, names};
@@ -147,6 +148,8 @@ pub struct ViewModel {
     /// The app should start itself again now. Nothing the player is doing gets lost.
     pub restart: bool,
     pub copy_report_label: String,
+    /// Present on its page.
+    pub credits: Option<CreditsView>,
 }
 
 const LOW_BATTERY: u8 = 15;
@@ -226,6 +229,7 @@ pub(super) fn view(model: &Model) -> ViewModel {
             t.copy_report
         }
         .into(),
+        credits: (model.tab == Tab::Licences).then(|| credits::view(s.windows)),
     }
 }
 

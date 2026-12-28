@@ -37,6 +37,10 @@ windows:
 macos:
     scripts/macos.sh
 
+# THIRD_PARTY_NOTICES.md, after a change of dependencies; the builds do it too
+notices:
+    scripts/notices.py
+
 # app icons from design/brand/rs-mark.svg
 icons:
     python3 design/brand/generate_icons.py

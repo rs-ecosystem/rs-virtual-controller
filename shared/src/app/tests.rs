@@ -757,3 +757,45 @@ fn a_mac_is_not_told_about_windows() {
     let n = shown(&shell).notices[0].clone();
     assert_eq!((n.action, n.tone), (NoticeAction::None, Tone::Warning));
 }
+
+#[test]
+fn credits_name_what_this_system_uses() {
+    let on = |windows| {
+        let mut shell = Shell::new(Snapshot {
+            windows,
+            ..with(vec![])
+        });
+        assert!(shell.view().credits.is_none());
+        shell.send(Event::SelectTab(Tab::Licences));
+        let c = shell.view().credits.unwrap();
+        let all = c.included.iter().chain(&c.separate);
+        assert!(all.clone().all(|x| x.address.starts_with("https://")));
+        let names: Vec<_> = all.map(|x| x.name.clone()).collect();
+        names.join(" ")
+    };
+    let (windows, mac) = (on(true), on(false));
+    assert!(windows.contains("ViGEmBus HidHide") && windows.contains("vigem-rust"));
+    assert!(mac.ends_with("Lucide OpenJoystickDriver"));
+}
+
+/// Everything the page names is in the file that has the texts.
+#[test]
+fn the_notices_have_the_texts_of_the_credits() {
+    let notices = include_str!("../../../THIRD_PARTY_NOTICES.md");
+    for name in [
+        "Avalonia",
+        "SkiaSharp",
+        "HarfBuzzSharp",
+        "Microsoft.NETCore.App.Runtime",
+        "SDL",
+        "SDL_GameControllerDB",
+        "crux_core",
+        "boltffi",
+        "Rust standard library",
+        "Geist",
+        "Lucide",
+        "vigem-rust",
+    ] {
+        assert!(notices.contains(&format!("\n| [{name}")), "{name}");
+    }
+}

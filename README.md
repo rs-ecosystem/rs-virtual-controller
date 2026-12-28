@@ -8,15 +8,16 @@ A gate between any controller and your games: connect whatever you have, customi
 | An Xbox controller | A PlayStation controller, for games that want D-Input or PlayStation buttons |
 | Any of them | The same kind, with your own buttons, stick settings and vibration |
 
-The controller has to be detected by Windows. One that Windows does not see at all needs its own driver first.
+It runs on Windows 10/11 and on Macs with Apple silicon. The computer has to detect the controller; one that it does not see at all needs its own driver first.
 
 All of the logic lives in Rust using [Crux](https://github.com/redbadger/crux) 0.20, like the other Rs apps, with a thin shell on top:
 
 | Folder | Contents |
 |---|---|
-| `shared/` | The Rust core: `app/` (Event → update → Model → view → ViewModel, plus the opaque `Engine` effect), `domain/` (pure rules: layouts, remapping, stick curves), `engine/` (the controller thread, SDL3 input, hiding, crash clean-up), `platform/` (ViGEmBus, HidHide, registry; a preview on macOS), `handler.rs`, `ffi.rs` (the `CoreFfi` bridge exported via BoltFFI) and `bin/codegen.rs` (generates the C# types) |
+| `shared/` | The Rust core: `app/` (Event → update → Model → view → ViewModel, plus the opaque `Engine` effect), `domain/` (pure rules: layouts, remapping, stick curves), `engine/` (the controller thread, SDL3 input, hiding, crash clean-up), `platform/` (Windows: ViGEmBus, HidHide, registry; macOS: OpenJoystickDriver, exclusive access), `handler.rs`, `ffi.rs` (the `CoreFfi` bridge exported via BoltFFI) and `bin/codegen.rs` (generates the C# types) |
 | `helper/`, `windows-devices/` | The service that replugs controllers, and the Windows device code it shares with the core |
-| `Windows/` | The Windows shell (C#, Avalonia). It renders the `ViewModel` and sends `Event`s |
+| `macos/` | The layer between SDL and IOKit that hides originals on a Mac, and the files of the app bundle |
+| `Windows/` | The shell of both systems (C#, Avalonia). It renders the `ViewModel` and sends `Event`s |
 | `installer/` | The Windows installer and uninstaller, with their texts in `languages.nsh` |
 | `design/` | Design tokens (shadcn base-nova, neutral) and the app icon sources |
 
@@ -36,7 +37,20 @@ The app speaks English, Indonesian, Simplified Chinese and Japanese. It starts i
 
 Close x360ce first, and remove any `xinput1_3.dll`, `xinput1_4.dll` or `xinput9_1_0.dll` it placed in a game's folder. Connect the controller before starting a game; some only look for controllers when they start.
 
-## Update, replace, uninstall
+## Set up (macOS 14 or later, Apple silicon)
+
+1. Install the free app [OpenJoystickDriver](https://openjoystickdriver.net/download/), open it once and allow what it asks for. Apple only lets approved apps create virtual controllers; that one is, and Rs Virtual Controller uses it.
+2. Open `RsVirtualController-<version>-macos-arm64.dmg` and drag the app to Applications. It is not notarized, so the first time macOS refuses to open it: go to **System Settings › Privacy & Security** and choose **Open Anyway**.
+3. Continue like on Windows from step 2. No other driver, permission or restart is needed.
+
+What is different from Windows:
+
+- Hiding the original takes one step. Games get no input from it, also games that are already open, but it stays in the list of controllers that a game shows. In a game that only looks at the first controller, choose the other one, or start the game after turning on the virtual controller.
+- Whatever happens to the app, the original works again at once and the virtual controller is gone.
+- macOS has no player numbers, so none are shown.
+- To remove the app, turn off **Settings › Open at login**, quit it, and move it to the Trash. Settings are in `~/Library/Application Support/RsVirtualController`.
+
+## Update, replace, uninstall (Windows)
 
 The installer looks at what is there and offers one thing. It closes a running Rs Virtual Controller by itself, and settings are always kept.
 
@@ -89,7 +103,7 @@ Yellow and red come with a **!** that explains what is wrong; the page of the ga
 
 **Settings › Rs Virtual Controller** and **Turn on Rs Virtual Controller** in the tray menu stop all virtual controllers at once. **Quit**, signing out and shutting down do the same. The originals are visible again right away.
 
-### Replugging
+### Replugging (Windows)
 
 Hiding a controller only stops games from opening it. A game that was already reading it goes on, and Windows numbers Xbox-style controllers in order of arrival, so a hidden original would stay player 1. Rs Virtual Controller solves both by disconnecting the original in software for a moment:
 
@@ -100,7 +114,7 @@ Windows only lets administrators do that, so the app offers to install a helper 
 
 There is a virtual controller only while a real one is connected, and for 5 seconds after a dropout. A game that looks for controllers only when it starts still has to be restarted.
 
-## Crashes
+## Crashes (Windows)
 
 While a controller is hidden, a second copy of the app (another `RsVirtualController.exe`) watches the app. If the app crashes, that copy makes the controller visible again. If it is stopped too, as in a power cut, the clean-up runs once at the next sign-in. Conversion does not restart by itself.
 
@@ -108,7 +122,7 @@ While a controller is hidden, a second copy of the app (another `RsVirtualContro
 |---|---|
 | A gamepad disappears after installing HidHide (0.3.0) | Update. In 0.3.0, quit from the tray and start the app again |
 | Each press counts twice | Install HidHide, restart the PC, and turn on **Settings › Hide the original gamepad**. Restart the game too if it was already running |
-| An Xbox controller is player 2 | See [Replugging](#replugging) |
+| An Xbox controller is player 2 | See [Replugging](#replugging-windows) |
 | Character drifts | Raise **Stick deadzone** |
 | Controller vibrates and you do not want it to | Turn off **Vibration** on its page |
 | Controller still invisible after a crash | Sign out and in, or start Rs Virtual Controller again |
@@ -118,21 +132,27 @@ ViGEmBus was archived by its author in 2023. The last version (1.22) still suppo
 
 ## Development
 
-Works from an Apple silicon Mac; the Windows exe is cross-compiled. Needs the .NET 10 SDK and `brew install rustup llvm makensis` (`just` is optional: every recipe is one line).
+Works from an Apple silicon Mac; the Windows exe is cross-compiled. Xcode's command line tools are needed too. Needs the .NET 10 SDK and `brew install rustup llvm makensis` (`just` is optional: every recipe is one line).
 
 ```bash
 scripts/setup.sh      # just setup    build tools (cargo-xwin, BoltFFI CLI) and SDL3, once
 just test             # core and device tests, and the engine against simulated controllers
 scripts/preview.sh    # just preview  the app on this Mac with a simulated controller
 scripts/windows.sh    # just windows  the installer, dist/RsVirtualController-Setup-<version>.exe
+scripts/macos.sh      # just macos    the Mac app, dist/RsVirtualController-<version>-macos-arm64.dmg
 scripts/bump.sh patch # just bump     the next version: patch, minor, major or x.y.z
 ```
 
 - The scripts use rustup's `cargo`; Homebrew's `rust` formula has no Windows target.
-- The version is in `Cargo.toml` and nowhere else; the app, the helper and the installer read it from there. The installer compares it, so raise it for every release.
+- The version is in `Cargo.toml` and nowhere else; the app, the helper, the installer and the Mac bundle read it from there. The installer compares it, so raise it for every release.
+- All platforms share that version and one release. Raise it once with `scripts/bump.sh`, build with `scripts/windows.sh` and `scripts/macos.sh` from the same commit, and attach both files to the tag `v<version>`, also if only one platform changed.
 - Every text is in `shared/src/i18n`, one file for each language, and a language that misses one does not compile. The shell gets its words with the view (`Labels`). `domain/` and `engine/` have no texts: they report what happened (`Problem`, `Note`), and `app/` puts it into words.
 - `HidHide` learns the name of a process when it starts (`PsSetLoadImageNotifyRoutine`), and denies hidden devices to a process it has no name for, even if its path is on the list. So the engine hides nothing if HidHide was not there when it started, asks the shell to start the app again, and checks every second that hidden originals still open (`check_access` in `engine/worker.rs`).
 - Up to version 0.4 the app was called Rs Controller. Only the installer, the helper and `engine/hider.rs` still know that name, to take over or remove what it left. The lock and events that find a running copy keep their old names, so an old version and this one never run together.
+- On macOS `platform/macos/ojd.rs` runs `ojd virtual feed`, a command of OpenJoystickDriver that creates a virtual controller for as long as it gets input. Its Xbox and DualShock 4 profiles are the ones that both Apple's GameController framework and SDL read.
+- On macOS an original is hidden by opening it exclusively. SDL would be cut off as well, so `macos/hid.c` sits between SDL and IOKit and makes SDL's own handle the exclusive one. `scripts/setup.sh` builds it and points SDL to it; run that again after a change.
+- The whole way on a Mac, with OpenJoystickDriver running: `cargo test -p shared --test macos -- --ignored`.
+- For a Mac app that opens without a warning, set `RS_SIGN_IDENTITY` to a Developer ID certificate and notarize the disk image.
 - The installer is `installer/installer.nsi` (NSIS). It asks the app to quit through the event `RsController.SingleInstance.Quit` and never kills it, because that could leave a gamepad hidden.
 - After a change to `Event`, `Effect` or `ViewModel`, run `scripts/generate.sh`. `Windows/generated/` is build output.
 - `boltffi` in `Cargo.toml` and the installed `boltffi_cli` must be the same version; `facet` must match the one `crux_core` uses. This project uses BoltFFI 0.33 because C# needs it. Its CLI is in `.tools/`, so it does not replace the 0.29 the other Rs apps pin.

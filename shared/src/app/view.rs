@@ -8,6 +8,7 @@ use super::testing::{self, TestView};
 use super::{Appearance, LanguageChoice, Model, OutputChoice, Tab, names};
 use crate::domain::connection::Connection;
 use crate::domain::output::OutputKind;
+use crate::domain::problem::Problem;
 use crate::domain::settings::{Language, Theme};
 use crate::engine::{ControllerSnapshot, LayoutSource, Snapshot, Status};
 use crate::i18n::{Labels, Texts, fill, labels, texts};
@@ -137,7 +138,7 @@ pub struct ViewModel {
     /// Both empty when a gamepad is shown.
     pub empty_title: String,
     pub empty_text: String,
-    /// Options that only exist where conversion works.
+    /// Options that macOS has no need for.
     pub show_windows_options: bool,
     pub autostart: bool,
     pub can_uninstall: bool,
@@ -184,7 +185,7 @@ pub(super) fn view(model: &Model) -> ViewModel {
             Language::Chinese => LanguageChoice::Chinese,
             Language::Japanese => LanguageChoice::Japanese,
         },
-        labels: labels(s.language),
+        labels: words(t, s),
         version: fill(t.version, &[env!("CARGO_PKG_VERSION")]),
         active: s.active,
         tray_text: match converting {
@@ -209,7 +210,7 @@ pub(super) fn view(model: &Model) -> ViewModel {
         gamepad: selected.map(|c| detail(t, c, s, model)),
         empty_title: empty_title.into(),
         empty_text: empty_text.into(),
-        show_windows_options: s.converts,
+        show_windows_options: s.windows,
         autostart: s.autostart,
         can_uninstall: s.can_uninstall,
         hide_original: s.hide_original,
@@ -226,6 +227,16 @@ pub(super) fn view(model: &Model) -> ViewModel {
         }
         .into(),
     }
+}
+
+fn words(t: &Texts, s: &Snapshot) -> Labels {
+    let mut words = labels(s.language);
+    if !s.windows {
+        words.autostart = t.autostart_mac.into();
+        words.autostart_detail = t.autostart_detail_mac.into();
+        words.hide_original_detail = t.hide_original_detail_mac.into();
+    }
+    words
 }
 
 fn notice(tone: Tone, title: impl Into<String>, text: impl Into<String>) -> NoticeView {
@@ -254,9 +265,6 @@ fn app_notices(t: &Texts, s: &Snapshot) -> Vec<NoticeView> {
         let text = fill(t.failure_text, &[failure]);
         all.push(notice(Tone::Error, t.failure, text));
     }
-    if !s.converts {
-        all.push(notice(Tone::Muted, t.preview, t.preview_text));
-    }
     if s.restart_needed {
         all.push(
             notice(Tone::Warning, t.restart, t.restart_text)
@@ -284,10 +292,18 @@ fn gamepad_notices(t: &Texts, c: &ControllerSnapshot, s: &Snapshot) -> Vec<Notic
     if c.status == Status::WaitingForDriver {
         let problem = s.driver_problem.as_ref();
         let text = problem.map_or_else(String::new, |p| names::problem(t, p));
-        all.push(
-            notice(Tone::Error, t.no_virtual, text)
-                .with(NoticeAction::InstallVirtualPad, t.install_driver),
-        );
+        let label = if s.windows {
+            t.install_driver
+        } else {
+            t.get_ojd
+        };
+        all.push(match problem {
+            // It gets better by itself.
+            Some(Problem::OjdNotRunning) => notice(Tone::Warning, t.no_virtual, text),
+            _ => {
+                notice(Tone::Error, t.no_virtual, text).with(NoticeAction::InstallVirtualPad, label)
+            }
+        });
     }
     if !c.convertible {
         all.push(notice(Tone::Warning, t.unmatched, t.unmatched_text));
@@ -302,7 +318,7 @@ fn gamepad_notices(t: &Texts, c: &ControllerSnapshot, s: &Snapshot) -> Vec<Notic
         if let Some(problem) = &s.hide_problem {
             let text = fill(t.not_hidden_text, &[&names::problem(t, problem)]);
             all.push(notice(Tone::Warning, t.not_hidden, text));
-        } else if s.converts && !s.hidhide_installed {
+        } else if s.windows && !s.hidhide_installed {
             all.push(
                 notice(Tone::Warning, t.double, t.double_text)
                     .with(NoticeAction::InstallHidHide, t.install_hidhide),
@@ -320,7 +336,7 @@ fn gamepad_notices(t: &Texts, c: &ControllerSnapshot, s: &Snapshot) -> Vec<Notic
         let title = fill(t.low_battery, &[&b.percent.to_string()]);
         all.push(notice(Tone::Warning, title, t.low_battery_text));
     }
-    let hides = s.converts && s.hide_original && s.hidhide_installed && !s.restart_needed;
+    let hides = s.windows && s.hide_original && s.hidhide_installed && !s.restart_needed;
     if converting && hides && !s.helper_ready {
         all.push(
             notice(Tone::Muted, t.helper, t.helper_text).with(NoticeAction::InstallHelper, t.allow),
@@ -380,10 +396,22 @@ fn row(t: &Texts, c: &ControllerSnapshot, s: &Snapshot, selected: bool) -> Gamep
 
 fn detail(t: &Texts, c: &ControllerSnapshot, s: &Snapshot, model: &Model) -> GamepadView {
     let (output, output_detail, seen_as) = match c.output {
-        OutputKind::Xbox => (OutputChoice::Xbox, t.xbox_detail, t.an_xbox),
+        OutputKind::Xbox => (
+            OutputChoice::Xbox,
+            if s.windows {
+                t.xbox_detail
+            } else {
+                t.xbox_detail_mac
+            },
+            t.an_xbox,
+        ),
         OutputKind::PlayStation => (
             OutputChoice::PlayStation,
-            t.playstation_detail,
+            if s.windows {
+                t.playstation_detail
+            } else {
+                t.playstation_detail_mac
+            },
             t.a_playstation,
         ),
     };
@@ -495,7 +523,7 @@ fn details(t: &Texts, c: &ControllerSnapshot, s: &Snapshot) -> Vec<DetailRow> {
         ),
         (
             t.d_read,
-            s.converts
+            s.windows
                 .then(|| if c.xinput { "X-Input" } else { "D-Input / HID" }.into()),
         ),
         (
@@ -537,14 +565,14 @@ fn details(t: &Texts, c: &ControllerSnapshot, s: &Snapshot) -> Vec<DetailRow> {
         (t.d_light, f.light.then(|| t.light_yes.into())),
         (
             t.d_visible,
-            s.converts.then(|| {
-                if c.hidden {
-                    t.visible_hidden
-                } else {
-                    t.visible_yes
+            Some(
+                match (c.hidden, s.windows) {
+                    (false, _) => t.visible_yes,
+                    (true, true) => t.visible_hidden,
+                    (true, false) => t.visible_silent,
                 }
-                .into()
-            }),
+                .into(),
+            ),
         ),
         (t.d_serial, c.serial.clone()),
         (

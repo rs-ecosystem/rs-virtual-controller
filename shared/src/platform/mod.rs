@@ -1,12 +1,12 @@
-//! Everything that depends on the operating system. Off Windows the app runs as a preview.
+//! Everything that depends on the operating system.
 
-#[cfg(not(windows))]
-mod preview;
+#[cfg(target_os = "macos")]
+mod macos;
 #[cfg(windows)]
 mod windows;
 
-#[cfg(not(windows))]
-pub use preview::*;
+#[cfg(target_os = "macos")]
+pub use macos::*;
 #[cfg(windows)]
 pub use windows::*;
 

@@ -15,8 +15,15 @@ curl -sfL "https://api.nuget.org/v3-flatcontainer/ppy.sdl3-cs/$sdl/ppy.sdl3-cs.$
 unzip -q "$temp/sdl.zip" 'runtimes/*' -d "$temp"
 mkdir -p shared/native/osx-arm64 shared/native/win-x64
 # Named after its install name, which is what the core links to.
-cp "$temp/runtimes/osx-arm64/native/libSDL3.dylib" shared/native/osx-arm64/libSDL3.0.dylib
-ln -sf libSDL3.0.dylib shared/native/osx-arm64/libSDL3.dylib
+mac=shared/native/osx-arm64
+cp "$temp/runtimes/osx-arm64/native/libSDL3.dylib" $mac/libSDL3.0.dylib
+ln -sf libSDL3.0.dylib $mac/libSDL3.dylib
+# On macOS SDL goes through macos/hid.c, which passes everything else on to IOKit.
+xcrun clang -dynamiclib -O2 -Wall -Werror -mmacosx-version-min=13.0 macos/hid.c -o $mac/libRsHid.dylib \
+  -install_name @rpath/libRsHid.dylib -framework CoreFoundation -Wl,-reexport_framework,IOKit
+install_name_tool -change /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit \
+  @rpath/libRsHid.dylib -add_rpath @loader_path $mac/libSDL3.0.dylib
+codesign --force --sign - $mac/libSDL3.0.dylib
 cp "$temp/runtimes/win-x64/native/SDL3.dll" shared/native/win-x64/
 # An import library, so the linker can use the DLL.
 llvm=$(brew --prefix llvm)/bin

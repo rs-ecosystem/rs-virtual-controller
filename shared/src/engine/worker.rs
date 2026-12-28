@@ -53,6 +53,8 @@ const RUMBLE_REFRESH: Duration = Duration::from_secs(1);
 /// Longer than the refresh, so a long vibration has no gaps.
 const RUMBLE_LASTS: u32 = 2000;
 const TEST_RUMBLE_LASTS: u32 = 600;
+/// How long to wait for the player to let go before the original is hidden.
+const RELEASE_PATIENCE: Duration = Duration::from_secs(3);
 const HIDHIDE_CHECK: Duration = Duration::from_secs(5);
 /// How often to check that hidden originals are only hidden from others.
 const DENIED_CHECK: Duration = Duration::from_secs(1);
@@ -101,6 +103,8 @@ struct Device {
     opened_at: Instant,
     next_attempt: Instant,
     next_hide: Instant,
+    /// Since when hiding waits for the player to let go of everything.
+    hide_since: Option<Instant>,
     layout: LayoutSource,
     /// The layout before single-button changes.
     base_mapping: String,
@@ -588,7 +592,7 @@ impl Worker<'_> {
             id,
             Device {
                 id,
-                key: key_of(&info, &identity),
+                key: key_of(&*self.identifier, &info, &identity),
                 is_xinput: device_path::is_xinput(info.path.as_deref())
                     || matches!(identity, Identity::XInput { .. } | Identity::Unknown),
                 identity,
@@ -604,6 +608,7 @@ impl Worker<'_> {
                 opened_at: now,
                 next_attempt: now,
                 next_hide: now,
+                hide_since: None,
                 layout: LayoutSource::Guessed,
                 base_mapping: String::new(),
                 mapping: String::new(),
@@ -987,7 +992,7 @@ impl Worker<'_> {
         }
         self.stop_converting(d);
         d.let_go();
-        d.key = key_of(&d.info, &identity);
+        d.key = key_of(&*self.identifier, &d.info, &identity);
         d.identity = identity;
         false
     }
@@ -1093,7 +1098,7 @@ impl Worker<'_> {
                 }
             }
         }
-        d.sent = None;
+        (d.sent, d.hide_since) = (None, None);
         self.replugging.remove(&d.key);
         true
     }
@@ -1177,6 +1182,15 @@ impl Worker<'_> {
         if !wanted || d.pad.is_none() || d.hidden || now < d.next_hide {
             return;
         }
+        // Games would be left without any controller while the virtual one is not there yet.
+        if d.sent.is_none() {
+            return;
+        }
+        // They keep the last state they saw of the original, so nothing should be held just then.
+        let since = *d.hide_since.get_or_insert(now);
+        if d.report != PadReport::default() && now - since < RELEASE_PATIENCE {
+            return;
+        }
         d.next_hide = now + DEVICE_RETRY;
         let Some(h) = &mut self.hider else { return };
         let ids = d.identity.hide().to_vec();
@@ -1249,7 +1263,7 @@ impl Worker<'_> {
             active: self.settings.active,
             hide_original: self.settings.hide_original,
             helper_ready: self.helper_ready,
-            converts: platform::CONVERTS,
+            windows: platform::WINDOWS,
             driver_problem: self.driver_problem.clone(),
             hide_problem,
             hidhide_installed: self.hidhide_installed,
@@ -1377,12 +1391,12 @@ fn connection_of(info: &DeviceInfo, identity: &Identity, wireless: Option<bool>)
 
 /// Stable across reconnects, and different for two controllers of the same model. An Xbox-style
 /// controller is known by its hardware, because its path is only a player slot that can change.
-fn key_of(info: &DeviceInfo, identity: &Identity) -> String {
+fn key_of(identifier: &dyn Identify, info: &DeviceInfo, identity: &Identity) -> String {
     let place = match identity {
-        Identity::XInput { hide } => hide.first().map(String::as_str),
-        _ => info.path.as_deref(),
+        Identity::XInput { hide } => hide.first().cloned(),
+        _ => identifier.place(info),
     };
-    format!("{}|{}", info.guid, place.unwrap_or(""))
+    format!("{}|{}", info.guid, place.unwrap_or_default())
 }
 
 impl Device {

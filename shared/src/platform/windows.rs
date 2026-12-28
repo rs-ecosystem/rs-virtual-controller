@@ -23,7 +23,7 @@ use crate::engine::identity::Identify;
 use crate::engine::pads::PadFactory;
 use crate::engine::replug::Replug;
 
-pub const CONVERTS: bool = true;
+pub const WINDOWS: bool = true;
 
 #[must_use]
 pub fn pad_factory() -> Box<dyn PadFactory> {

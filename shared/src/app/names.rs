@@ -118,6 +118,10 @@ pub(super) fn problem(t: &Texts, p: &Problem) -> String {
         Problem::HidHideBusy => t.p_hidhide_busy.into(),
         Problem::HidHideFailed(why) => fill(t.p_hidhide_failed, &[why]),
         Problem::UnknownProgramPath => t.p_no_path.into(),
+        Problem::NoOjd => t.p_no_ojd.into(),
+        Problem::OldOjd => t.p_old_ojd.into(),
+        Problem::OjdNotRunning => t.p_ojd_starting.into(),
+        Problem::InUse => t.p_in_use.into(),
         Problem::Other(text) => text.clone(),
     }
 }

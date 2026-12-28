@@ -31,37 +31,41 @@ pub(super) fn text(s: &Snapshot) -> String {
         on(s.hide_original)
     );
     let _ = writeln!(t, "Virtual controller driver: {}", or_ok(&s.driver_problem));
-    let _ = writeln!(
-        t,
-        "HidHide: {}{}, {}",
-        if s.hidhide_installed {
-            "found"
-        } else {
-            "not found"
-        },
-        if s.restart_needed {
-            " (does not know this process)"
-        } else {
-            ""
-        },
-        or_ok(&s.hide_problem)
-    );
-    let _ = writeln!(
-        t,
-        "Replugging helper: {}",
-        if s.helper_ready {
-            "ready"
-        } else {
-            "not installed"
-        }
-    );
-    let _ = writeln!(
-        t,
-        "Crash protection: {}",
-        s.crash_guard_problem
-            .as_deref()
-            .unwrap_or("no problem reported")
-    );
+    if s.windows {
+        let _ = writeln!(
+            t,
+            "HidHide: {}{}, {}",
+            if s.hidhide_installed {
+                "found"
+            } else {
+                "not found"
+            },
+            if s.restart_needed {
+                " (does not know this process)"
+            } else {
+                ""
+            },
+            or_ok(&s.hide_problem)
+        );
+        let _ = writeln!(
+            t,
+            "Replugging helper: {}",
+            if s.helper_ready {
+                "ready"
+            } else {
+                "not installed"
+            }
+        );
+        let _ = writeln!(
+            t,
+            "Crash protection: {}",
+            s.crash_guard_problem
+                .as_deref()
+                .unwrap_or("no problem reported")
+        );
+    } else {
+        let _ = writeln!(t, "Hiding: {}", or_ok(&s.hide_problem));
+    }
     if let Some(f) = &s.failure {
         let _ = writeln!(t, "Failure: {f}");
     }

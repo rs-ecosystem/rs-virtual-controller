@@ -33,6 +33,10 @@ bump version:
 windows:
     scripts/windows.sh
 
+# the Mac app, dist/RsVirtualController-<version>-macos-arm64.dmg
+macos:
+    scripts/macos.sh
+
 # app icons from design/brand/rs-mark.svg
 icons:
     python3 design/brand/generate_icons.py

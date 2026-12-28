@@ -95,6 +95,8 @@ impl Sdl {
             (c"SDL_JOYSTICK_WGI", c"0"),
             (c"SDL_JOYSTICK_GAMEINPUT", c"0"),
             (c"SDL_JOYSTICK_RAWINPUT", c"0"),
+            // The same on macOS, where it could not be opened exclusively either.
+            (c"SDL_JOYSTICK_MFI", c"0"),
             (c"SDL_NO_SIGNAL_HANDLERS", c"1"),
         ] {
             // SAFETY: both strings are null-terminated constants.
@@ -184,12 +186,20 @@ pub fn info(id: Id) -> DeviceInfo {
     // SAFETY: plain queries; the GUID buffer has the 33 bytes SDL asks for.
     unsafe {
         SDL_GUIDToString(SDL_GetJoystickGUIDForID(id), guid.as_mut_ptr(), 33);
+        let path = text(SDL_GetJoystickPathForID(id));
+        let (vendor_id, product_id) = (
+            SDL_GetJoystickVendorForID(id),
+            SDL_GetJoystickProductForID(id),
+        );
         DeviceInfo {
             name: text(SDL_GetJoystickNameForID(id)).unwrap_or_else(|| "Controller".into()),
             guid: text(guid.as_ptr()).unwrap_or_default(),
-            path: text(SDL_GetJoystickPathForID(id)),
-            vendor_id: SDL_GetJoystickVendorForID(id),
-            product_id: SDL_GetJoystickProductForID(id),
+            #[cfg(target_os = "macos")]
+            path: crate::platform::path_of(path, vendor_id, product_id),
+            #[cfg(windows)]
+            path,
+            vendor_id,
+            product_id,
         }
     }
 }

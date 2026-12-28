@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""rs-mark.svg + the controller shape -> app-icon-{dark,light}.svg, Windows/Assets/icon.ico and
-installer/side.bmp.
+"""rs-mark.svg + the controller shape -> app-icon-{dark,light}.svg, Windows/Assets/icon.ico,
+Windows/Assets/menu-bar.png, installer/side.bmp and macos/icon.icns.
 
-Needs rsvg-convert (librsvg). Run from anywhere.
+Needs rsvg-convert (librsvg) and macOS's iconutil. Run from anywhere.
 """
 import re
 import struct
 import subprocess
+import tempfile
 import zlib
 from pathlib import Path
 
@@ -87,3 +88,21 @@ side = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 314"><rect wi
         f'<g transform="translate(22,97) scale({120 / 1024})">{inner}</g></svg>')
 png = subprocess.run(["rsvg-convert", "-w", "328", "-h", "628"], input=side.encode(), check=True, capture_output=True).stdout
 (here.parent.parent / "installer/side.bmp").write_bytes(bitmap(png))
+
+def render(svg, size):
+    return subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size)], input=svg.encode(), check=True, capture_output=True).stdout
+
+
+# macOS: the same icon on Apple's grid, where the rounded square is 824 of 1024 wide.
+body = re.search(r"<svg[^>]*>(.*)</svg>", icon(DARK, 1.0, 400, 44, 228), re.S)[1]
+mac = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><g transform="translate(100,100) scale({824 / 1024})">{body}</g></svg>'
+with tempfile.TemporaryDirectory(suffix=".iconset") as folder:
+    for size in (16, 32, 128, 256, 512):
+        (Path(folder) / f"icon_{size}x{size}.png").write_bytes(render(mac, size))
+        (Path(folder) / f"icon_{size}x{size}@2x.png").write_bytes(render(mac, size * 2))
+    subprocess.run(["iconutil", "-c", "icns", folder, "-o", here.parent.parent / "macos/icon.icns"], check=True)
+
+# The menu bar only uses the shape and colours it itself.
+shape = re.search(r"<g .*</g>", icon((None, "#000000"), 1.28, 400, 52, 0))[0]
+menu = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">{shape}</svg>'
+(here.parent.parent / "Windows/Assets/menu-bar.png").write_bytes(render(menu, 44))

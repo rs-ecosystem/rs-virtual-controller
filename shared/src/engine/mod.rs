@@ -180,8 +180,8 @@ pub struct Snapshot {
     pub hide_original: bool,
     /// The player allowed replugging controllers in software.
     pub helper_ready: bool,
-    /// False off Windows, where the app is a preview.
-    pub converts: bool,
+    /// Windows needs drivers and a helper that macOS does not.
+    pub windows: bool,
     pub driver_problem: Option<Problem>,
     /// Why the original controller could not be hidden, or shown again.
     pub hide_problem: Option<Problem>,
@@ -324,7 +324,7 @@ impl Engine {
         let shared = Arc::new(Shared(Mutex::new(Snapshot {
             active: settings.active,
             hide_original: settings.hide_original,
-            converts: platform::CONVERTS,
+            windows: platform::WINDOWS,
             autostart: platform::autostart(),
             can_uninstall: platform::can_uninstall(),
             theme: settings.theme,

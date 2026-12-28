@@ -48,6 +48,11 @@ pub trait Identify: Send {
         device_path::xinput_slot(device.path.as_deref())
     }
 
+    /// What tells this controller from others of its model, and stays the same when it reconnects.
+    fn place(&self, device: &DeviceInfo) -> Option<String> {
+        device.path.clone()
+    }
+
     /// True if this device is connected, but the system does not let this app open it.
     fn is_denied(&self, _id: &str) -> bool {
         false

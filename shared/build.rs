@@ -21,7 +21,7 @@ fn main() {
         }
     }
     if !windows {
-        // The app finds SDL3 next to this library; tests use the bundled copy.
+        // The app finds SDL3 and RsHid next to this library; tests use the bundled copies.
         println!("cargo::rustc-link-arg=-Wl,-rpath,@loader_path");
         println!("cargo::rustc-link-arg=-Wl,-rpath,{native}");
     }

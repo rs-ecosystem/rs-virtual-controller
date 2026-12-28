@@ -33,25 +33,3 @@ pub trait PadFactory: Send {
     /// Drops the driver connection so the next `connect` starts fresh.
     fn disconnect(&mut self);
 }
-
-/// Accepts reports without sending them anywhere, so the app can be tried where the driver does not exist.
-pub struct PreviewPads;
-
-impl PadFactory for PreviewPads {
-    fn connect(&mut self) -> Result<(), Problem> {
-        Ok(())
-    }
-    fn create(&mut self, _: OutputKind) -> Result<Box<dyn VirtualPad>, Problem> {
-        Ok(Box::new(PreviewPads))
-    }
-    fn disconnect(&mut self) {}
-}
-
-impl VirtualPad for PreviewPads {
-    fn submit(&mut self, _: &PadReport) -> Result<bool, Problem> {
-        Ok(true)
-    }
-    fn feedback(&mut self) -> Feedback {
-        Feedback::default()
-    }
-}

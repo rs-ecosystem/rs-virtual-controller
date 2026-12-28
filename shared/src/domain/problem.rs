@@ -15,6 +15,13 @@ pub enum Problem {
     HidHideFailed(String),
     /// Windows did not say where this program is, which `HidHide` needs to know.
     UnknownProgramPath,
+    /// `OpenJoystickDriver`, which makes virtual controllers on macOS, is not installed.
+    NoOjd,
+    OldOjd,
+    /// It is being opened.
+    OjdNotRunning,
+    /// Another program has the original for itself.
+    InUse,
     /// From the system, in its own words.
     Other(String),
 }

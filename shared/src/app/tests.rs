@@ -102,7 +102,7 @@ fn with(controllers: Vec<ControllerSnapshot>) -> Snapshot {
     Snapshot {
         active: true,
         hide_original: true,
-        converts: true,
+        windows: true,
         hidhide_installed: true,
         helper_ready: true,
         controllers,
@@ -705,4 +705,55 @@ fn an_installed_app_can_be_uninstalled_from_its_settings() {
     assert!(shell.view().can_uninstall);
     shell.send(Event::Uninstall);
     assert_eq!(shell.waiting[0].0, EngineOp::Uninstall);
+}
+
+#[test]
+fn a_mac_is_not_told_about_windows() {
+    let on_a_mac = |c: ControllerSnapshot, problem| Snapshot {
+        windows: false,
+        helper_ready: false,
+        driver_problem: problem,
+        ..with(vec![c])
+    };
+    let hidden = ControllerSnapshot {
+        hidden: true,
+        ..pad()
+    };
+    let v = Shell::new(on_a_mac(hidden, None)).view();
+    assert!(!v.show_windows_options && v.labels.autostart == "Open at login");
+    let g = v.gamepad.unwrap();
+    assert!(g.notices.is_empty()); // no helper, no HidHide
+    assert!(
+        g.details
+            .iter()
+            .any(|d| d.value == "Games get no input from it")
+    );
+    for language in [
+        LanguageChoice::English,
+        LanguageChoice::Indonesian,
+        LanguageChoice::Chinese,
+        LanguageChoice::Japanese,
+    ] {
+        let mut shell = Shell::new(on_a_mac(pad(), None));
+        shell.send(Event::SetLanguage(language));
+        let g = shown(&shell);
+        let seen = format!("{} {} {:?}", g.output_detail, g.activation, g.details);
+        assert!(
+            !seen.contains("Input ") && !seen.contains("Windows"),
+            "{seen}"
+        );
+    }
+
+    let waiting = ControllerSnapshot {
+        status: Status::WaitingForDriver,
+        ..pad()
+    };
+    let shell = Shell::new(on_a_mac(waiting.clone(), Some(Problem::NoOjd)));
+    let n = shown(&shell).notices[0].clone();
+    assert_eq!(n.action, NoticeAction::InstallVirtualPad);
+    assert_eq!(n.action_label, "Get OpenJoystickDriver");
+    // Being opened, so there is nothing to click.
+    let shell = Shell::new(on_a_mac(waiting, Some(Problem::OjdNotRunning)));
+    let n = shown(&shell).notices[0].clone();
+    assert_eq!((n.action, n.tone), (NoticeAction::None, Tone::Warning));
 }

@@ -128,7 +128,7 @@ public partial class MainWindow : Window
 
     void RenderSettings(ViewModel v)
     {
-        ControllerSettings.IsVisible = Autostart.IsVisible = AutostartSeparator.IsVisible = v.ShowWindowsOptions;
+        Helper.IsVisible = HelperSeparator.IsVisible = v.ShowWindowsOptions;
         Active.Show(v.Active);
         HideOriginal.Show(v.HideOriginal);
         Helper.Show(v.HelperReady);

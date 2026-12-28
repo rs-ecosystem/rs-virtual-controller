@@ -942,7 +942,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "rs-virtual-controller-helper"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "windows-devices",
  "windows-service",
@@ -1024,7 +1024,7 @@ dependencies = [
 
 [[package]]
 name = "shared"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "bincode",
@@ -1375,7 +1375,7 @@ dependencies = [
 
 [[package]]
 name = "windows-devices"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "windows-sys 0.61.2",
 ]

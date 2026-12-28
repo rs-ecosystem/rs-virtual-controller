@@ -60,7 +60,7 @@
               <c:SwitchRow x:Name="Active" Title="Rs Virtual Controller" />
               <Border Classes="separator" />
               <c:SwitchRow x:Name="HideOriginal" />
-              <Border Classes="separator" />
+              <Border x:Name="HelperSeparator" Classes="separator" />
               <c:SwitchRow x:Name="Helper" />
             </StackPanel>
           </Border>
@@ -70,7 +70,7 @@
           <Border Classes="group">
             <StackPanel>
               <c:SwitchRow x:Name="Autostart" />
-              <Border x:Name="AutostartSeparator" Classes="separator" />
+              <Border Classes="separator" />
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14,10">
                 <TextBlock x:Name="LanguageTitle" Classes="sm" VerticalAlignment="Center" />
                 <Border Grid.Column="1" Background="{DynamicResource Muted}" CornerRadius="{StaticResource RadiusLg}" Padding="3" Height="32">

@@ -53,6 +53,9 @@ public partial class App : Application
             if (desktop.Args?.Contains("--minimized") != true) ShowWindow();
             Listen(Program.ShowRequest, ShowWindow);
             Listen(Program.QuitRequest, () => desktop.Shutdown());
+            // A click in the Dock, or opening the app again, on macOS.
+            if (this.TryGetFeature<IActivatableLifetime>() is { } activatable)
+                activatable.Activated += (_, e) => { if (e.Kind == ActivationKind.Reopen) ShowWindow(); };
         }
         base.OnFrameworkInitializationCompleted();
     }
@@ -112,11 +115,18 @@ public partial class App : Application
         quit.Click += (_, _) => desktop.Shutdown();
         _tray = new TrayIcon
         {
-            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://RsVirtualController/Assets/icon.ico"))),
+            Icon = new WindowIcon(AssetLoader.Open(new Uri(
+                $"avares://RsVirtualController/Assets/{(OperatingSystem.IsMacOS() ? "menu-bar.png" : "icon.ico")}"))),
             Menu = new NativeMenu { Items = { active, open, new NativeMenuItemSeparator(), quit } },
             IsVisible = true,
         };
-        _tray.Clicked += (_, _) => ShowWindow();
+        // The menu bar gives it the right colour, and a click there opens the menu.
+        if (OperatingSystem.IsMacOS())
+        {
+            MacOSProperties.SetIsTemplateIcon(_tray, true);
+            TrayIcon.SetIcons(this, [_tray]); // only there it does not show without this
+        }
+        else _tray.Clicked += (_, _) => ShowWindow();
 
         void ShowState()
         {

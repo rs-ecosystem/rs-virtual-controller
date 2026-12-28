@@ -1,8 +1,10 @@
 [workspace]
-members = ["shared"]
+members = ["shared", "helper", "windows-devices"]
 resolver = "3"
 
 [workspace.package]
+# The version of everything: core, app, helper and installer. Change it with scripts/bump.sh.
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.90"
 

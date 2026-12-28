@@ -1,14 +1,17 @@
 using Avalonia.Controls;
-using RsController.Types;
+using RsVirtualController.Types;
 
-namespace RsController.Components;
+namespace RsVirtualController.Components;
 
 /// <summary>Sensitivity and direction of one stick.</summary>
 public partial class StickGroup : UserControl
 {
-    public StickGroup()
+    public StickGroup(Labels labels)
     {
         InitializeComponent();
+        Sensitivity.Title = labels.Sensitivity;
+        InvertVertical.Title = labels.InvertVertical;
+        InvertHorizontal.Title = labels.InvertHorizontal;
         Sensitivity.Changed += v => SensitivityChanged?.Invoke(v);
         InvertVertical.Changed += on => InvertChanged?.Invoke(StickAxis.Vertical, on);
         InvertHorizontal.Changed += on => InvertChanged?.Invoke(StickAxis.Horizontal, on);
@@ -16,8 +19,6 @@ public partial class StickGroup : UserControl
 
     public event Action<uint>? SensitivityChanged;
     public event Action<StickAxis, bool>? InvertChanged;
-
-    public string? Title { get => TitleText.Text; set => TitleText.Text = value; }
 
     public void Show(StickView v)
     {

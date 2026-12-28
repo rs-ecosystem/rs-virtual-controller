@@ -7,9 +7,13 @@ use std::process::Command;
 use windows_registry::CURRENT_USER;
 
 use super::super::Driver;
+use crate::domain::settings::Language;
 
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const RUN_VALUE: &str = "RsController";
+/// Written by the installer, with the language that the player picked there as a Windows number.
+const INSTALLATION: &str =
+    r"Software\Microsoft\Windows\CurrentVersion\Uninstall\RsVirtualController";
+const RUN_VALUE: &str = "RsVirtualController";
 const CREATE_NEW_CONSOLE: u32 = 0x10;
 
 /// Installs through winget in a visible window, which verifies the download and lets the user
@@ -68,5 +72,42 @@ pub fn set_autostart(on: bool) {
         }
     } else {
         let _ = key.remove_value(RUN_VALUE);
+    }
+}
+
+#[must_use]
+pub fn installed_language() -> Option<Language> {
+    let number = CURRENT_USER
+        .open(INSTALLATION)
+        .and_then(|k| k.get_string("Language"))
+        .ok()?;
+    match number.as_str() {
+        "1033" => Some(Language::English),
+        "1057" => Some(Language::Indonesian),
+        "2052" => Some(Language::Chinese),
+        "1041" => Some(Language::Japanese),
+        _ => None,
+    }
+}
+
+/// The installer puts it beside the program.
+fn uninstaller() -> Option<PathBuf> {
+    let path = std::env::current_exe()
+        .ok()?
+        .with_file_name("Uninstall.exe");
+    path.exists().then_some(path)
+}
+
+#[must_use]
+pub fn can_uninstall() -> bool {
+    uninstaller().is_some()
+}
+
+pub fn uninstall() {
+    if let Some(program) = uninstaller() {
+        // Started elsewhere, because Windows does not remove a folder that a program works in.
+        let _ = Command::new(program)
+            .current_dir(std::env::temp_dir())
+            .spawn();
     }
 }

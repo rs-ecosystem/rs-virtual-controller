@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using Avalonia.Threading;
-using RsController.Ffi;
-using RsController.Types;
+using RsVirtualController.Ffi;
+using RsVirtualController.Types;
 
-namespace RsController;
+namespace RsVirtualController;
 
 /// <summary>
 /// The Rust core as the shell sees it: send events, render <see cref="View"/>. Use from the UI thread.

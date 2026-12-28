@@ -10,7 +10,8 @@ pub use preview::*;
 #[cfg(windows)]
 pub use windows::*;
 
-/// The name shared by every copy of this program, unchanged since version 0.1.
+/// The name of the locks shared by every copy of this program. It is still the one of version 0.1,
+/// when the app was called Rs Controller, so an old copy and this one never run at the same time.
 pub const INSTANCE_NAME: &str = "RsController";
 
 /// Drivers the player installs once.

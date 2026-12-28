@@ -1,9 +1,9 @@
 [package]
 name = "shared"
 crate = "shared"
-version = "0.2.0"
+version = "0.5.0"
 
 [targets.csharp]
 enabled = true
 output = "../Windows/generated/Shared"
-namespace = "RsController.Ffi"
+namespace = "RsVirtualController.Ffi"

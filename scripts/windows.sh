@@ -1,11 +1,22 @@
 #!/bin/sh
-# Builds dist/RsController.exe for 64-bit Windows, from macOS.
+# Builds the installer for 64-bit Windows, dist/RsVirtualController-Setup-<version>.exe, from macOS.
 . "$(dirname "$0")/env.sh"
 scripts/generate.sh
-XWIN_ARCH=x86_64 cargo xwin build -q -p shared --lib --release --target x86_64-pc-windows-msvc
-dotnet publish Windows -c Release -r win-x64 --self-contained --nologo -v q -o dist \
+export XWIN_ARCH=x86_64
+target=x86_64-pc-windows-msvc
+# The helper service goes inside the core, which installs it when the player agrees.
+cargo xwin build -q -p rs-virtual-controller-helper --release --target $target
+RS_HELPER_EXE="$PWD/target/$target/release/rs-virtual-controller-helper.exe"
+export RS_HELPER_EXE
+cargo xwin build -q -p shared --lib --release --target $target
+app=target/$target/app
+rm -rf "$app"
+dotnet publish Windows -c Release -r win-x64 --self-contained --nologo -v q -o "$app" \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
   -p:EnableCompressionInSingleFile=true -p:DebugType=none
-# Debug symbols of bundled libraries; about 100 MB and not needed to run.
-rm -f dist/*.pdb
-ls -lh dist/RsController.exe
+version=$(scripts/version.sh)
+mkdir -p dist
+# makensis crashes on macOS without a UTF-8 locale.
+LC_ALL=en_US.UTF-8 makensis -V2 -INPUTCHARSET UTF8 "-DVERSION=$version" "-DAPP=$PWD/$app/RsVirtualController.exe" \
+  "-DOUTPUT=$PWD/dist/RsVirtualController-Setup-$version.exe" installer/installer.nsi
+ls -lh "dist/RsVirtualController-Setup-$version.exe"

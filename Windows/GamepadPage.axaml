@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RsVirtualController.Components" x:Class="RsVirtualController.GamepadPage">
+  <StackPanel Spacing="20">
+    <StackPanel Spacing="4">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock x:Name="NameText" Classes="title" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="500" />
+        <Border x:Name="PlayerBadge" Classes="badge">
+          <TextBlock x:Name="PlayerText" Classes="xs medium" VerticalAlignment="Center" />
+        </Border>
+      </StackPanel>
+      <TextBlock x:Name="AboutText" Classes="sm muted" />
+    </StackPanel>
+
+    <c:NoticeList x:Name="Notices" />
+
+    <Border Classes="group">
+      <StackPanel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="16,14">
+          <StackPanel Spacing="2">
+            <TextBlock x:Name="ActivateTitle" Classes="heading" />
+            <TextBlock x:Name="ActivationText" Classes="sm muted" />
+          </StackPanel>
+          <ToggleButton x:Name="ActivateSwitch" Grid.Column="1" Classes="info" Theme="{StaticResource Switch}" />
+        </Grid>
+        <StackPanel x:Name="OutputPart">
+          <Border Classes="separator" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="16,12">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock x:Name="OutputTitle" Classes="sm" />
+              <TextBlock x:Name="OutputDetail" Classes="xs muted" />
+            </StackPanel>
+            <Border Grid.Column="1" Background="{DynamicResource Muted}" CornerRadius="{StaticResource RadiusLg}" Padding="3" Height="32" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="OutputXbox" Theme="{StaticResource Segment}" Content="Xbox" />
+                <RadioButton x:Name="OutputPlayStation" Theme="{StaticResource Segment}" Content="PlayStation" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border x:Name="Body" Classes="card">
+      <StackPanel Spacing="16">
+        <c:PadPicture x:Name="Pad" HorizontalAlignment="Center" MaxWidth="420" />
+        <TextBlock x:Name="GuessText" Classes="sm muted" />
+        <Border Classes="group">
+          <StackPanel>
+            <c:ValueSlider x:Name="Deadzone" Minimum="0" Maximum="40" />
+            <Border Classes="separator" />
+            <c:SwitchRow x:Name="Vibration" />
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="CustomizeButton" />
+          <Button x:Name="TestButton" Classes="outline" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <StackPanel x:Name="DetailsPart" Spacing="8">
+      <TextBlock x:Name="DetailsTitle" Classes="xs medium muted" />
+      <Border Classes="group"><StackPanel x:Name="Details" /></Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

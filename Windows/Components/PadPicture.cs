@@ -2,40 +2,63 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using RsController.Types;
+using RsVirtualController.Types;
 
-namespace RsController.Components;
+namespace RsVirtualController.Components;
 
 /// <summary>
-/// Draws an Xbox controller that lights up with exactly what games receive.
+/// Draws the controller that games see, which lights up with exactly what games receive.
 /// While choosing, its buttons can be clicked to pick one.
 /// </summary>
 public sealed class PadPicture : Control
 {
-    /// <summary>Every button by the core's name for it: where it is, its XInput bit and its label.</summary>
-    static readonly (string Target, Rect Area, uint Bit, string Label, string Tip)[] Buttons =
+    /// <summary>One button: the core's name for it, where it is, its bit in the report and what is written on it.</summary>
+    readonly record struct PadButton(string Target, Rect Area, uint Bit, string Label);
+
+    static readonly PadButton[] Xbox =
     [
-        ("lefttrigger", new(92, 3, 72, 14), 0, "LT", "LT"), ("righttrigger", new(256, 3, 72, 14), 0, "RT", "RT"),
-        ("leftshoulder", new(96, 25, 68, 13), 0x0100, "LB", "LB"), ("rightshoulder", new(256, 25, 68, 13), 0x0200, "RB", "RB"),
-        ("a", Around(298, 119, 12), 0x1000, "A", "A"), ("b", Around(322, 95, 12), 0x2000, "B", "B"),
-        ("x", Around(274, 95, 12), 0x4000, "X", "X"), ("y", Around(298, 71, 12), 0x8000, "Y", "Y"),
-        ("guide", Around(210, 74, 11), 0x0400, "", "Home"),
-        ("back", new(171, 94, 32, 13), 0x0020, "Back", "Back"), ("start", new(217, 94, 32, 13), 0x0010, "Start", "Start"),
-        ("leftstick", Around(122, 95, 25), 0x0040, "", "Klik stik kiri"), ("rightstick", Around(252, 143, 25), 0x0080, "", "Klik stik kanan"),
-        ("dpup", new(161, 121, 14, 15), 0x0001, "", "D-pad atas"), ("dpdown", new(161, 150, 14, 15), 0x0002, "", "D-pad bawah"),
-        ("dpleft", new(146, 136, 15, 14), 0x0004, "", "D-pad kiri"), ("dpright", new(175, 136, 15, 14), 0x0008, "", "D-pad kanan"),
+        new("lefttrigger", new(92, 3, 72, 14), 0, "LT"), new("righttrigger", new(256, 3, 72, 14), 0, "RT"),
+        new("leftshoulder", new(96, 25, 68, 13), 0x0100, "LB"), new("rightshoulder", new(256, 25, 68, 13), 0x0200, "RB"),
+        new("a", Around(298, 119, 12), 0x1000, "A"), new("b", Around(322, 95, 12), 0x2000, "B"),
+        new("x", Around(274, 95, 12), 0x4000, "X"), new("y", Around(298, 71, 12), 0x8000, "Y"),
+        new("guide", Around(210, 74, 11), 0x0400, ""),
+        new("back", new(171, 94, 32, 13), 0x0020, "Back"), new("start", new(217, 94, 32, 13), 0x0010, "Start"),
+        new("leftstick", Around(122, 95, 25), 0x0040, ""), new("rightstick", Around(252, 143, 25), 0x0080, ""),
+        .. Dpad(168, 143),
     ];
 
-    static readonly Geometry Shape = Geometry.Parse(
+    /// <summary>The d-pad and left stick trade places, and the labels are PlayStation's.</summary>
+    static readonly PadButton[] PlayStation =
+    [
+        new("lefttrigger", new(92, 3, 72, 14), 0, "L2"), new("righttrigger", new(256, 3, 72, 14), 0, "R2"),
+        new("leftshoulder", new(96, 25, 68, 13), 0x0100, "L1"), new("rightshoulder", new(256, 25, 68, 13), 0x0200, "R1"),
+        new("a", Around(298, 119, 12), 0x1000, ""), new("b", Around(322, 95, 12), 0x2000, ""),
+        new("x", Around(274, 95, 12), 0x4000, ""), new("y", Around(298, 71, 12), 0x8000, ""),
+        new("guide", Around(210, 143, 11), 0x0400, "PS"),
+        new("back", new(152, 62, 32, 13), 0x0020, "Share"), new("start", new(234, 62, 38, 13), 0x0010, "Options"),
+        new("leftstick", Around(168, 143, 25), 0x0040, ""), new("rightstick", Around(252, 143, 25), 0x0080, ""),
+        .. Dpad(122, 95),
+    ];
+
+    static PadButton[] Dpad(double x, double y) =>
+    [
+        new("dpup", new(x - 7, y - 22, 14, 15), 0x0001, ""), new("dpdown", new(x - 7, y + 7, 14, 15), 0x0002, ""),
+        new("dpleft", new(x - 22, y - 7, 15, 14), 0x0004, ""), new("dpright", new(x + 7, y - 7, 15, 14), 0x0008, ""),
+    ];
+
+    /// <summary>The outline, on a canvas of 420 by 236.</summary>
+    internal static readonly Geometry Shape = Geometry.Parse(
         "M 96,52 C 122,40 150,46 164,52 L 256,52 C 270,46 298,40 324,52 C 356,68 378,150 380,196 C 381,226 350,232 330,210 L 296,172 L 124,172 L 90,210 C 70,232 39,226 40,196 C 42,150 64,68 96,52 Z");
 
     const double DesignWidth = 420, DesignHeight = 236;
 
     PadView _pad = new();
+    PadButton[] _buttons = Xbox;
     bool _choosing;
     string _waitingFor = "";
     string? _hovered;
     HashSet<string> _changed = [];
+    Dictionary<string, string> _names = [];
 
     public PadPicture() => ActualThemeVariantChanged += (_, _) => InvalidateVisual();
 
@@ -46,12 +69,15 @@ public sealed class PadPicture : Control
     public event Action<string>? ButtonPicked;
 
     /// <param name="customize">Set while the player can pick a button to change.</param>
-    public void Show(PadView pad, CustomizeView? customize)
+    public void Show(PadView pad, OutputChoice output, CustomizeView? customize)
     {
         _pad = pad;
+        _buttons = output == OutputChoice.PlayStation ? PlayStation : Xbox;
         _choosing = customize is not null;
         _waitingFor = customize?.WaitingFor ?? "";
-        _changed = customize is null ? [] : [.. customize.Changes.Select(c => c.Target)];
+        var rows = customize?.Groups.SelectMany(g => g.Rows).ToList() ?? [];
+        _changed = [.. rows.Where(r => r.Changed).Select(r => r.Target)];
+        _names = rows.ToDictionary(r => r.Target, r => r.FullName);
         if (!_choosing) Hover(null);
         InvalidateVisual();
     }
@@ -77,7 +103,7 @@ public sealed class PadPicture : Control
     string? ButtonAt(Point p)
     {
         p *= DesignWidth / Bounds.Width;
-        foreach (var b in Buttons)
+        foreach (var b in _buttons)
             if (b.Area.Inflate(2).Contains(p)) return b.Target;
         return null;
     }
@@ -87,7 +113,7 @@ public sealed class PadPicture : Control
         if (target == _hovered) return;
         _hovered = target;
         Cursor = target is null ? null : new Cursor(StandardCursorType.Hand);
-        ToolTip.SetTip(this, target is null ? null : Buttons.First(b => b.Target == target).Tip);
+        ToolTip.SetTip(this, target is null ? null : _names.GetValueOrDefault(target));
         InvalidateVisual();
     }
 
@@ -109,8 +135,9 @@ public sealed class PadPicture : Control
         using var _ = g.PushTransform(Matrix.CreateScale(Bounds.Width / DesignWidth, Bounds.Width / DesignWidth));
 
         g.DrawGeometry(body, outline, Shape);
-        g.DrawRectangle(card, outline, new Rect(161, 136, 14, 14));
-        foreach (var b in Buttons)
+        var up = _buttons.First(b => b.Target == "dpup").Area;
+        g.DrawRectangle(card, outline, new Rect(up.X, up.Bottom, 14, 14));
+        foreach (var b in _buttons)
         {
             bool down = (_pad.Buttons & b.Bit) != 0;
             switch (b.Target)
@@ -126,11 +153,12 @@ public sealed class PadPicture : Control
             }
             double corner = IsRound(b.Area) ? b.Area.Width / 2 : b.Target.StartsWith("dp") ? 3 : 6;
             g.DrawRectangle(down ? lit : card, outline, b.Area, corner, corner);
-            Label(b.Label, b.Area.Center, b.Area.Width > 30 ? 9 : 12, down);
+            Label(b.Label, b.Area.Center, b.Area.Width > 30 || b.Label.Length > 1 ? 9 : 12, down);
+            if (_buttons == PlayStation) Symbol(b.Target, b.Area.Center, down);
         }
 
         if (!_choosing) return;
-        foreach (var b in Buttons)
+        foreach (var b in _buttons)
         {
             var pen = b.Target == _waitingFor ? new Pen(Token("Primary"), 3)
                 : b.Target == _hovered ? new Pen(Token("Ring"), 2)
@@ -149,10 +177,31 @@ public sealed class PadPicture : Control
             g.DrawEllipse(down ? lit : body, x != 0 || y != 0 ? new Pen(lit, 2) : outline, knob, 14, 14);
         }
 
+        // Drawn rather than written: the font has no PlayStation symbols.
+        void Symbol(string target, Point c, bool down)
+        {
+            var pen = new Pen(down ? litText : text, 1.6, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+            const double r = 5;
+            switch (target)
+            {
+                case "a":
+                    g.DrawLine(pen, new(c.X - 4, c.Y - 4), new(c.X + 4, c.Y + 4));
+                    g.DrawLine(pen, new(c.X + 4, c.Y - 4), new(c.X - 4, c.Y + 4));
+                    break;
+                case "b": g.DrawEllipse(null, pen, c, r, r); break;
+                case "x": g.DrawRectangle(null, pen, new Rect(c.X - 4.2, c.Y - 4.2, 8.4, 8.4)); break;
+                case "y":
+                    g.DrawLine(pen, new(c.X, c.Y - 5), new(c.X + 5, c.Y + 3.4));
+                    g.DrawLine(pen, new(c.X + 5, c.Y + 3.4), new(c.X - 5, c.Y + 3.4));
+                    g.DrawLine(pen, new(c.X - 5, c.Y + 3.4), new(c.X, c.Y - 5));
+                    break;
+            }
+        }
+
         void Label(string label, Point centre, double size, bool down)
         {
             if (label.Length == 0) return;
-            var family = this.TryFindResource("Geist", out var f) && f is FontFamily geist ? geist : FontFamily.Default;
+            var family = this.TryFindResource("AppFont", out var f) && f is FontFamily geist ? geist : FontFamily.Default;
             var t = new FormattedText(label, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                 new Typeface(family, FontStyle.Normal, FontWeight.Medium), size, down ? litText : text);
             g.DrawText(t, new Point(centre.X - t.Width / 2, centre.Y - t.Height / 2));

@@ -1,7 +1,8 @@
 <!-- shadcn/ui base-nova controls. Measurements: design/README.md in the Rs apps. -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <FontFamily x:Key="Geist">avares://RsController/Assets/Fonts#Geist</FontFamily>
+  <!-- Geist has no Chinese or Japanese; the app adds a font for those with the language. -->
+  <FontFamily x:Key="AppFont">avares://RsVirtualController/Assets/Fonts#Geist</FontFamily>
 
   <!-- Button: h 32 (sm 28), radius 10 (sm 8), padding x 10, 14/500 (sm 12.8). -->
   <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
@@ -76,6 +77,25 @@
     <Style Selector="^:focus-visible /template/ Border#Root"><Setter Property="BorderBrush" Value="{DynamicResource Ring}" /></Style>
   </ControlTheme>
 
+  <!-- A gamepad in the sidebar: like a sidebar item, but as tall as it needs. -->
+  <ControlTheme x:Key="GamepadItem" TargetType="RadioButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarForeground}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="{StaticResource RadiusLg}"
+                BorderThickness="2" BorderBrush="Transparent">
+          <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Margin="8" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource SidebarAccent}" /></Style>
+    <Style Selector="^:checked"><Setter Property="Background" Value="{DynamicResource SidebarAccent}" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#Root"><Setter Property="BorderBrush" Value="{DynamicResource Ring}" /></Style>
+  </ControlTheme>
+
   <!-- Segmented tabs: list h 32, muted, padding 3; trigger radius 8, active on background. -->
   <ControlTheme x:Key="Segment" TargetType="RadioButton">
     <Setter Property="Height" Value="26" />
@@ -90,7 +110,7 @@
       <ControlTemplate>
         <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="{StaticResource RadiusMd}">
           <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Margin="{TemplateBinding Padding}"
-                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                            HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
         </Border>
       </ControlTemplate>
     </Setter>
@@ -129,6 +149,8 @@
       <Setter Property="Background" Value="{DynamicResource Primary}" />
       <Style Selector="^ /template/ Ellipse#Thumb"><Setter Property="RenderTransform" Value="translateX(14px)" /></Style>
     </Style>
+    <!-- The virtual controller's switch has the colour of its status. -->
+    <Style Selector="^.info:checked"><Setter Property="Background" Value="{DynamicResource Info}" /></Style>
     <Style Selector="^:focus-visible /template/ Border#Ring"><Setter Property="Opacity" Value="0.5" /></Style>
     <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
   </ControlTheme>

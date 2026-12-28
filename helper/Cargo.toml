@@ -1,0 +1,9 @@
+[package]
+name = "rs-virtual-controller-helper"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-devices = { path = "../windows-devices" }
+windows-service = "0.8"

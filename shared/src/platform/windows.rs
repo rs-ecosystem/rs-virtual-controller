@@ -1,6 +1,8 @@
 //! Windows: the virtual pad driver, `HidHide`, sign-in entries and crash protection.
 
 mod crash_guard;
+mod devices;
+mod helper;
 mod hidhide;
 mod setup;
 mod vigem;
@@ -11,12 +13,15 @@ use std::ptr::null;
 use std::time::Duration;
 
 pub use crash_guard::{problem as crash_guard_problem, run_maintenance};
-pub use setup::{autostart, install, set_autostart};
+pub use helper::request as set_helper;
+pub use setup::{autostart, can_uninstall, install, installed_language, set_autostart, uninstall};
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, WAIT_ABANDONED, WAIT_OBJECT_0};
 use windows_sys::Win32::System::Threading::{CreateMutexW, ReleaseMutex, WaitForSingleObject};
 
 use crate::engine::hider::{DeviceHider, HidingChanged};
+use crate::engine::identity::Identify;
 use crate::engine::pads::PadFactory;
+use crate::engine::replug::Replug;
 
 pub const CONVERTS: bool = true;
 
@@ -40,9 +45,13 @@ fn create_hider(data_dir: &Path, changed: HidingChanged) -> DeviceHider {
 }
 
 #[must_use]
-pub fn hidhide_installed() -> bool {
-    // An error means it is there but busy.
-    !matches!(hidhide::open(), Ok(None))
+pub fn replugger() -> Box<dyn Replug> {
+    Box::new(helper::Helper)
+}
+
+#[must_use]
+pub fn identifier() -> Box<dyn Identify> {
+    Box::new(devices::WindowsDevices)
 }
 
 fn wide(s: &str) -> Vec<u16> {

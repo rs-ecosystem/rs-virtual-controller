@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RsVirtualController.Components" x:Class="RsVirtualController.TestPage">
+  <StackPanel Spacing="16">
+    <c:PageHeader x:Name="Header" Margin="0,0,0,4" />
+    <Border x:Name="NoteCard" Classes="card" Padding="16">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <c:Icon NameOfIcon="info" VerticalAlignment="Top" Margin="0,2" Foreground="{DynamicResource MutedForeground}" />
+        <TextBlock x:Name="NoteText" Grid.Column="1" Classes="sm muted" />
+      </Grid>
+    </Border>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+      <StackPanel Spacing="16">
+        <c:Section x:Name="ButtonsSection">
+          <StackPanel Spacing="12">
+            <WrapPanel x:Name="Buttons" ItemSpacing="6" LineSpacing="6" />
+            <StackPanel x:Name="ExtrasPart" Spacing="8">
+              <TextBlock x:Name="ExtrasTitle" Classes="xs medium muted" />
+              <WrapPanel x:Name="Extras" ItemSpacing="6" LineSpacing="6" />
+            </StackPanel>
+          </StackPanel>
+        </c:Section>
+        <c:Section x:Name="DpadSection">
+          <Grid x:Name="Dpad" HorizontalAlignment="Center" ColumnDefinitions="36,36,36" RowDefinitions="36,36,36" ColumnSpacing="4" RowSpacing="4" />
+        </c:Section>
+        <c:Section x:Name="MotionSection">
+          <StackPanel Spacing="12">
+            <Button x:Name="SensorsButton" Classes="outline sm" HorizontalAlignment="Left" />
+            <StackPanel x:Name="MotionPart" Spacing="12">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <c:TiltPicture x:Name="Tilt" />
+                <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock x:Name="OrientationText" Classes="xs" />
+                  <Button x:Name="RecentreButton" Classes="outline sm" HorizontalAlignment="Left" />
+                </StackPanel>
+              </Grid>
+              <c:SensorView x:Name="Gyroscope" />
+              <c:SensorView x:Name="Accelerometer" />
+            </StackPanel>
+          </StackPanel>
+        </c:Section>
+        <c:Section x:Name="VibrationSection">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="LightButton" Classes="outline sm" />
+            <Button x:Name="StrongButton" Classes="outline sm" />
+          </StackPanel>
+        </c:Section>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="16">
+        <c:Section x:Name="SticksSection">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <c:StickTestView x:Name="LeftStick" />
+            <c:StickTestView x:Name="RightStick" Grid.Column="1" />
+          </Grid>
+        </c:Section>
+        <c:Section x:Name="TriggersSection"><c:AxisList x:Name="Triggers" /></c:Section>
+        <c:Section x:Name="TouchpadSection"><StackPanel x:Name="Touchpads" Spacing="8" /></c:Section>
+        <c:Section x:Name="BatterySection">
+          <StackPanel Spacing="8">
+            <c:LevelBar x:Name="BatteryBar" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock x:Name="BatteryState" Classes="sm muted" />
+              <TextBlock x:Name="BatteryText" Grid.Column="1" Classes="sm" />
+            </Grid>
+          </StackPanel>
+        </c:Section>
+        <c:Section x:Name="RateSection"><TextBlock x:Name="RateText" Classes="sm muted" /></c:Section>
+        <c:Section x:Name="CalibrationSection">
+          <StackPanel Spacing="10">
+            <TextBlock x:Name="CalibrationText" Classes="sm muted" />
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+              <Button x:Name="RestButton" Classes="outline sm" />
+              <Button x:Name="CircleButton" Classes="outline sm" />
+              <Button x:Name="TriggersButton" Classes="outline sm" />
+              <Button x:Name="GyroButton" Classes="outline sm" />
+              <Button x:Name="ResetCalibrationButton" Classes="ghost sm" />
+            </WrapPanel>
+            <TextBlock x:Name="CalibrationState" Classes="sm medium" />
+          </StackPanel>
+        </c:Section>
+      </StackPanel>
+    </Grid>
+    <c:Section x:Name="RawSection">
+      <StackPanel Spacing="12">
+        <TextBlock x:Name="RawHint" Classes="sm muted" />
+        <WrapPanel x:Name="RawButtons" ItemSpacing="6" LineSpacing="6" />
+        <c:AxisList x:Name="RawAxes" FromMiddle="True" />
+      </StackPanel>
+    </c:Section>
+  </StackPanel>
+</UserControl>

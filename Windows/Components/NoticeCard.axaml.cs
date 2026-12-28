@@ -1,7 +1,7 @@
 using Avalonia.Controls;
-using RsController.Types;
+using RsVirtualController.Types;
 
-namespace RsController.Components;
+namespace RsVirtualController.Components;
 
 /// <summary>Something the player should know, with at most one thing to do about it.</summary>
 public partial class NoticeCard : UserControl
@@ -23,8 +23,7 @@ public partial class NoticeCard : UserControl
         BodyText.Text = n.Text;
         ActionButton.Content = n.ActionLabel;
         ActionButton.IsVisible = n.Action != NoticeAction.None;
-        Sign.NameOfIcon = n.Tone switch { Tone.Warning => "triangle-alert", Tone.Error => "circle-alert", Tone.Success => "circle-check", _ => "info" };
-        Sign[!Icon.ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension(
-            n.Tone == Tone.Error ? "Destructive" : "MutedForeground");
+        Sign.NameOfIcon = Tones.Icon(n.Tone);
+        Sign[!Icon.ForegroundProperty] = Tones.Brush(n.Tone);
     }
 }

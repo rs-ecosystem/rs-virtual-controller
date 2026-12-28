@@ -1,28 +1,37 @@
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Threading;
-using RsController.Components;
-using RsController.Types;
+using RsVirtualController.Components;
+using RsVirtualController.Types;
 
-namespace RsController;
+namespace RsVirtualController;
 
 public partial class MainWindow : Window
 {
     readonly Core _core;
-    readonly Dictionary<string, ControllerCard> _cards = [];
+    readonly Dictionary<string, GamepadItem> _gamepads = [];
+    LanguageChoice? _shownLanguage;
+    /// <summary>What <see cref="Page"/> shows, so it is only replaced by something else.</summary>
+    (string Key, DetailMode Page)? _shownPage;
+    string _pickingFor = "";
 
     public MainWindow(Core core)
     {
         _core = core;
         InitializeComponent();
 
-        ControllersTab.Click += (_, _) => core.Send(new Event.SelectTab(Tab.Controllers));
+        Notices.Core = core;
         SettingsTab.Click += (_, _) => core.Send(new Event.SelectTab(Tab.Settings));
-        ActiveSwitch.Click += (_, _) => core.Send(new Event.SetActive(ActiveSwitch.IsChecked == true));
+        Active.Changed += on => core.Send(new Event.SetActive(on));
         HideOriginal.Changed += on => core.Send(new Event.SetHideOriginal(on));
+        Helper.Changed += on => core.Send(new Event.SetHelper(on));
         Autostart.Changed += on => core.Send(new Event.SetAutostart(on));
+        Uninstall.Click += (_, _) => core.Send(new Event.Uninstall());
         CopyReport.Click += (_, _) => core.Send(new Event.CopyReport());
         foreach (var (button, appearance) in Themes()) button.Click += (_, _) => core.Send(new Event.SetAppearance(appearance));
+
+        foreach (var (button, language) in Languages()) button.Click += (_, _) => core.Send(new Event.SetLanguage(language));
+        CancelPick.Click += (_, _) => core.Send(new Event.CancelPick(_pickingFor));
 
         core.CopyRequested += async text =>
         {
@@ -52,59 +61,128 @@ public partial class MainWindow : Window
     (RadioButton, Appearance)[] Themes() =>
         [(ThemeSystem, Appearance.System), (ThemeLight, Appearance.Light), (ThemeDark, Appearance.Dark)];
 
+    (RadioButton, LanguageChoice)[] Languages() =>
+        [(English, LanguageChoice.English), (Indonesian, LanguageChoice.Indonesian), (Chinese, LanguageChoice.Chinese), (Japanese, LanguageChoice.Japanese)];
+
     void Render()
     {
         if (!IsVisible) return;
         var v = _core.View;
-        ControllersTab.IsChecked = ControllersPage.IsVisible = v.Tab == Tab.Controllers;
-        SettingsTab.IsChecked = SettingsPage.IsVisible = v.Tab == Tab.Settings;
+        if (_shownLanguage != v.Language)
+        {
+            _shownLanguage = v.Language;
+            ShowLabels(v.Labels);
+            // Pages take their words when they are made.
+            _shownPage = null;
+        }
+        RenderSidebar(v);
+        ControllersPage.IsVisible = v.Tab == Tab.Controllers;
+        SettingsPage.IsVisible = v.Tab == Tab.Settings;
         if (v.Tab == Tab.Settings) RenderSettings(v);
-        else RenderControllers(v);
+        else RenderGamepad(v);
+    }
+
+    void ShowLabels(Labels l)
+    {
+        NoGamepads.Text = l.NoGamepads;
+        SettingsTabText.Text = SettingsTitle.Text = l.Settings;
+        CancelPick.Content = l.Cancel;
+        VirtualTitle.Text = l.VirtualController;
+        Active.Detail = l.MainSwitchDetail;
+        (HideOriginal.Title, HideOriginal.Detail) = (l.HideOriginal, l.HideOriginalDetail);
+        (Helper.Title, Helper.Detail) = (l.Replugging, l.RepluggingDetail);
+        AppTitle.Text = l.App;
+        (Autostart.Title, Autostart.Detail) = (l.Autostart, l.AutostartDetail);
+        LanguageTitle.Text = l.Language;
+        ThemeTitle.Text = l.Theme;
+        (ThemeSystem.Content, ThemeLight.Content, ThemeDark.Content) = (l.ThemeSystem, l.ThemeLight, l.ThemeDark);
+        HelpTitle.Text = l.Help;
+        (UninstallTitle.Text, UninstallDetail.Text, Uninstall.Content) = (l.UninstallTitle, l.UninstallDetail, l.Uninstall);
+        (ReportTitle.Text, ReportDetail.Text) = (l.Report, l.ReportDetail);
+    }
+
+    void RenderSidebar(ViewModel v)
+    {
+        SettingsTab.IsChecked = v.Tab == Tab.Settings;
+        GamepadsLabel.Text = v.GamepadsTitle;
+        NoGamepads.IsVisible = v.Gamepads.Count == 0;
+        foreach (var gone in _gamepads.Keys.Except(v.Gamepads.Select(g => g.Key)).ToList())
+        {
+            Gamepads.Children.Remove(_gamepads[gone]);
+            _gamepads.Remove(gone);
+        }
+        for (int i = 0; i < v.Gamepads.Count; i++)
+        {
+            var g = v.Gamepads[i];
+            if (!_gamepads.TryGetValue(g.Key, out var item))
+            {
+                _gamepads[g.Key] = item = new GamepadItem();
+                item.Selected += () => _core.Send(new Event.SelectGamepad(g.Key));
+                Gamepads.Children.Insert(Math.Min(i, Gamepads.Children.Count), item);
+            }
+            // The settings page is open instead of a gamepad.
+            if (v.Tab == Tab.Settings) g.Selected = false;
+            item.Show(g, v.Labels);
+        }
     }
 
     void RenderSettings(ViewModel v)
     {
         ControllerSettings.IsVisible = Autostart.IsVisible = AutostartSeparator.IsVisible = v.ShowWindowsOptions;
+        Active.Show(v.Active);
         HideOriginal.Show(v.HideOriginal);
+        Helper.Show(v.HelperReady);
         Autostart.Show(v.Autostart);
         foreach (var (button, appearance) in Themes()) button.IsChecked = v.Appearance == appearance;
+        foreach (var (button, language) in Languages()) button.IsChecked = v.Language == language;
         CopyReport.Content = v.CopyReportLabel;
+        UninstallGroup.IsVisible = v.CanUninstall;
         VersionText.Text = v.Version;
     }
 
-    void RenderControllers(ViewModel v)
+    void RenderGamepad(ViewModel v)
     {
-        PageTitle.Text = v.Title;
-        PageSubtitle.Text = v.Subtitle;
-        PageSubtitle.IsVisible = v.Subtitle.Length > 0;
-        ActiveSwitch.IsChecked = v.Active;
-
-        while (Notices.Children.Count > v.Notices.Count) Notices.Children.RemoveAt(Notices.Children.Count - 1);
-        while (Notices.Children.Count < v.Notices.Count)
-        {
-            var card = new NoticeCard();
-            card.Acted += action => _core.Send(action == NoticeAction.InstallHidHide ? new Event.InstallHidHide() : new Event.InstallVirtualPad());
-            Notices.Children.Add(card);
-        }
-        for (int i = 0; i < v.Notices.Count; i++) ((NoticeCard)Notices.Children[i]).Show(v.Notices[i]);
-
+        Notices.Show(v.Notices);
         EmptyState.IsVisible = v.EmptyTitle.Length > 0;
         EmptyTitle.Text = v.EmptyTitle;
         EmptyText.Text = v.EmptyText;
-
-        foreach (var gone in _cards.Keys.Except(v.Controllers.Select(c => c.Key)).ToList())
+        ShowPickBar(v.Gamepad);
+        if (v.Gamepad is not { } g)
         {
-            Cards.Children.Remove(_cards[gone]);
-            _cards.Remove(gone);
+            Page.Content = null;
+            _shownPage = null;
+            return;
         }
-        foreach (var c in v.Controllers)
+        // The test appears once the gamepad has answered; until then the page before it stays.
+        var mode = g.Customize is not null ? DetailMode.Customize : g.Test is not null ? DetailMode.Test : DetailMode.Live;
+        // Each gamepad has pages of its own, so a drag or a click never lands on another one.
+        if (_shownPage != (g.Key, mode))
         {
-            if (!_cards.TryGetValue(c.Key, out var card))
+            _shownPage = (g.Key, mode);
+            Page.Content = mode switch
             {
-                _cards[c.Key] = card = new ControllerCard(_core, c.Key);
-                Cards.Children.Add(card);
-            }
-            card.Show(c);
+                DetailMode.Customize => new CustomizePage(_core, g.Key),
+                DetailMode.Test => new TestPage(_core, g.Key),
+                _ => new GamepadPage(_core, g.Key),
+            };
+            Scroller.ScrollToHome();
         }
+        switch (Page.Content)
+        {
+            case CustomizePage page: page.Show(g, g.Customize!); break;
+            case TestPage page: page.Show(g, g.Test!); break;
+            case GamepadPage page: page.Show(g); break;
+        }
+    }
+
+    void ShowPickBar(GamepadView? g)
+    {
+        PickBar.IsVisible = g?.Customize is not null;
+        if (g?.Customize is not { } c) return;
+        _pickingFor = g.Key;
+        PickPrompt.Text = c.Prompt;
+        PickMessage.Text = c.Message;
+        PickMessage.IsVisible = c.Message.Length > 0;
+        CancelPick.IsVisible = c.WaitingFor.Length > 0;
     }
 }

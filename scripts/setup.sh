@@ -1,5 +1,5 @@
 #!/bin/sh
-# Once per computer: the build tools and SDL3. Needs rustup, the .NET 10 SDK and LLVM (brew install rustup llvm).
+# Once per computer: the build tools and SDL3. Needs rustup, the .NET 10 SDK and LLVM (brew install rustup llvm makensis).
 . "$(dirname "$0")/env.sh"
 rustup toolchain install stable --profile minimal --component clippy,rustfmt,llvm-tools --target x86_64-pc-windows-msvc
 command -v cargo-xwin >/dev/null || cargo install cargo-xwin --locked

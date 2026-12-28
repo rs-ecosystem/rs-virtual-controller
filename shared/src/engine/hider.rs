@@ -1,4 +1,4 @@
-//! Hides physical controllers from other programs so games see only the virtual Xbox controller.
+//! Hides physical controllers from other programs so games see only the virtual one.
 //! Everything it changes is written to a state file first, so a crash can be undone afterwards.
 
 use std::path::PathBuf;
@@ -6,8 +6,12 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 use super::store::write_atomic;
+use crate::domain::problem::Problem;
 
-type Result<T> = std::result::Result<T, String>;
+/// The program was called this before version 0.5, and may still be on `HidHide`'s list.
+const OLD_PROGRAM: &str = "RsController.exe";
+
+type Result<T> = std::result::Result<T, Problem>;
 
 /// The parts of `HidHide`'s configuration this app reads and writes.
 #[allow(clippy::missing_errors_doc)]
@@ -48,7 +52,7 @@ pub struct DeviceHider {
     app: Option<String>,
     changed: HidingChanged,
     state: State,
-    last_error: Option<String>,
+    last_error: Option<Problem>,
 }
 
 impl DeviceHider {
@@ -75,8 +79,26 @@ impl DeviceHider {
 
     /// The last problem talking to `HidHide`.
     #[must_use]
-    pub fn last_error(&self) -> Option<&str> {
-        self.last_error.as_deref()
+    pub fn last_error(&self) -> Option<&Problem> {
+        self.last_error.as_ref()
+    }
+
+    /// True if `HidHide` is installed, even if another program is using it right now.
+    #[must_use]
+    pub fn is_installed(&self) -> bool {
+        !matches!((self.open)(), Ok(None))
+    }
+
+    /// True if there is something to undo.
+    #[must_use]
+    pub fn has_changes(&self) -> bool {
+        !self.state.is_empty()
+    }
+
+    /// The devices this app has hidden.
+    #[must_use]
+    pub fn hidden(&self) -> Vec<String> {
+        self.state.hidden.clone()
     }
 
     /// Lets this app keep seeing controllers after they are hidden. Must run before any are opened.
@@ -85,10 +107,7 @@ impl DeviceHider {
     }
 
     fn allow(&self, session: &mut dyn HidHideSession) -> Result<()> {
-        let app = self
-            .app
-            .as_deref()
-            .ok_or("Lokasi aplikasi ini tidak terbaca, jadi fitur sembunyikan dimatikan.")?;
+        let app = self.app.as_deref().ok_or(Problem::UnknownProgramPath)?;
         let mut apps = session.applications()?;
         let listed = contains(&apps, app);
         if session.applications_inverted()? {
@@ -96,9 +115,15 @@ impl DeviceHider {
                 apps.retain(|a| !same(a, app));
                 session.set_applications(&apps)?;
             }
-        } else if !listed {
-            apps.push(app.into());
-            session.set_applications(&apps)?;
+        } else {
+            let before = apps.len();
+            apps.retain(|a| !same(file_name(a), OLD_PROGRAM));
+            if !listed {
+                apps.push(app.into());
+            }
+            if !listed || apps.len() != before {
+                session.set_applications(&apps)?;
+            }
         }
         Ok(())
     }
@@ -160,6 +185,24 @@ impl DeviceHider {
         })
     }
 
+    /// Takes this app off `HidHide`'s application list, with every other copy that has the same
+    /// file name: before there was an installer, it could be started from anywhere.
+    pub fn forget_this_app(&mut self) -> bool {
+        self.run(|me, session| {
+            let Some(name) = me.app.as_deref().map(file_name) else {
+                return Ok(());
+            };
+            let apps = session.applications()?;
+            let ours = |a: &String| [name, OLD_PROGRAM].iter().any(|n| same(file_name(a), n));
+            // An inverted list blocks apps, so an entry there was made by the user.
+            if session.applications_inverted()? || !apps.iter().any(ours) {
+                return Ok(());
+            }
+            let others: Vec<String> = apps.iter().filter(|a| !ours(a)).cloned().collect();
+            session.set_applications(&others)
+        })
+    }
+
     fn save(&mut self, state: State) -> Result<()> {
         let text = serde_json::to_string(&state).map_err(|e| e.to_string())?;
         write_atomic(&self.state_path, &text).map_err(|e| e.to_string())?;
@@ -184,6 +227,9 @@ impl DeviceHider {
     }
 }
 
+fn file_name(path: &str) -> &str {
+    path.rsplit('\\').next().unwrap_or(path)
+}
 fn same(a: &str, b: &str) -> bool {
     a.eq_ignore_ascii_case(b)
 }
@@ -257,7 +303,7 @@ pub(crate) mod tests {
         })
     }
 
-    const APP: &str = r"\Device\HarddiskVolume3\RsController.exe";
+    const APP: &str = r"\Device\HarddiskVolume3\RsVirtualController.exe";
     const PAD: &str = r"HID\PAD\1";
     const OTHER: &str = r"HID\USERS-OWN\1";
 
@@ -304,6 +350,18 @@ pub(crate) mod tests {
                 (&[APP.into()][..], &[PAD.into()][..], true)
             )
         });
+    }
+
+    #[test]
+    fn the_program_with_the_old_name_is_replaced_on_the_list() {
+        let f = Fixture::new();
+        let other = r"\Device\HarddiskVolume3\Steam\steam.exe";
+        let old = r"\Device\HarddiskVolume3\Rs Controller\RsController.exe";
+        f.with(|d| d.apps = vec![old.into(), other.into()]);
+        assert!(f.hider().allow_this_app());
+        f.with(|d| assert_eq!(d.apps, [other, APP]));
+        assert!(f.hider().allow_this_app());
+        f.with(|d| assert_eq!(d.apps, [other, APP]));
     }
 
     #[test]
@@ -367,6 +425,31 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn uninstalling_takes_every_copy_off_the_list_and_nothing_else() {
+        let f = Fixture::new();
+        let app = |path: &str| DeviceHider {
+            app: Some(path.into()),
+            ..f.hider()
+        };
+        let other = r"\Device\HarddiskVolume3\Steam\steam.exe";
+        f.with(|d| {
+            d.apps = vec![
+                r"\Device\HarddiskVolume3\Downloads\RSVIRTUALCONTROLLER.EXE".into(),
+                r"\Device\HarddiskVolume3\Tools\RsController.exe".into(),
+                other.into(),
+                r"\Device\HarddiskVolume3\Programs\RsVirtualController.exe".into(),
+            ];
+        });
+        assert!(app(r"\Device\HarddiskVolume3\Programs\RsVirtualController.exe").forget_this_app());
+        f.with(|d| assert_eq!(d.apps, [other]));
+
+        // An inverted list blocks apps, which only the user can have asked for.
+        f.with(|d| (d.inverted, d.apps) = (true, vec![APP.into()]));
+        assert!(f.hider().forget_this_app());
+        f.with(|d| assert_eq!(d.apps, [APP]));
+    }
+
+    #[test]
     fn inverted_list_must_not_contain_this_app() {
         let f = Fixture::new();
         f.with(|d| (d.inverted, d.apps) = (true, vec![APP.into()]));
@@ -380,7 +463,7 @@ pub(crate) mod tests {
         f.with(|d| d.fail_writes = true);
         let mut h = f.hider();
         assert!(!h.hide(PAD));
-        assert_eq!(h.last_error(), Some("busy"));
+        assert_eq!(h.last_error(), Some(&"busy".into()));
         let mut missing = DeviceHider::new(
             Box::new(|| Ok(None)),
             f.dir.path().join("x.json"),

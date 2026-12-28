@@ -19,12 +19,12 @@ impl SingleInstance {
     }
 
     /// Returns the ownership to hold for as long as the app runs, or `None` if another copy is
-    /// running. The operating system releases it if the process dies.
+    /// running and does not end within `patience`. The operating system releases it if the process dies.
     #[must_use]
-    pub fn try_start(&self) -> Option<OsLock> {
+    pub fn try_start(&self, patience: Duration) -> Option<OsLock> {
         // Waits for a clean-up in progress, so this copy starts from a clean state.
         let _gate = self.gate();
-        OsLock::take(&format!("{}.SingleInstance", self.name), Duration::ZERO)
+        OsLock::take(&format!("{}.SingleInstance", self.name), patience)
     }
 
     fn gate(&self) -> Option<OsLock> {
@@ -113,20 +113,24 @@ mod tests {
     #[test]
     fn only_one_copy_runs() {
         let f = Fixture::new();
-        let first = f.instance.try_start();
+        let first = f.instance.try_start(Duration::ZERO);
         assert!(first.is_some());
         // Ownership belongs to a thread on Windows, so another thread plays the second copy.
         std::thread::scope(|s| {
-            assert!(s.spawn(|| f.instance.try_start().is_none()).join().unwrap())
+            assert!(
+                s.spawn(|| f.instance.try_start(Duration::ZERO).is_none())
+                    .join()
+                    .unwrap()
+            )
         });
         drop(first);
-        assert!(f.instance.try_start().is_some());
+        assert!(f.instance.try_start(Duration::ZERO).is_some());
     }
 
     #[test]
     fn clean_up_leaves_a_running_copy_alone() {
         let f = Fixture::new();
-        let _running = f.instance.try_start();
+        let _running = f.instance.try_start(Duration::ZERO);
         std::thread::scope(|s| assert!(s.spawn(|| f.restore(0)).join().unwrap()));
         assert_eq!(f.hidden(), 1);
     }

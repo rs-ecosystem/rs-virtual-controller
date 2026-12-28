@@ -1,7 +1,7 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
 
-namespace RsController.Components;
+namespace RsVirtualController.Components;
 
 /// <summary>A titled switch in a grouped list. The core decides what it shows.</summary>
 public partial class SwitchRow : UserControl

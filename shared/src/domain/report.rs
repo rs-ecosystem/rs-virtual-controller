@@ -1,4 +1,4 @@
-//! The Xbox 360 controller state that games receive.
+//! The controller state sent to games, in the layout of an Xbox controller.
 
 use serde::{Deserialize, Serialize};
 
@@ -25,7 +25,7 @@ pub mod button {
 
 /// One complete controller state. Stick Y is positive when pushed up.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct XboxReport {
+pub struct PadReport {
     pub buttons: u16,
     pub left_trigger: u8,
     pub right_trigger: u8,
@@ -36,7 +36,7 @@ pub struct XboxReport {
 }
 
 /// SDL gamepad values: stick Y is positive when pushed *down*, triggers run 0..32767.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SdlState {
     pub buttons: u16,
     pub left: (i16, i16),
@@ -45,7 +45,7 @@ pub struct SdlState {
     pub right_trigger: i16,
 }
 
-impl XboxReport {
+impl PadReport {
     #[must_use]
     pub fn from_sdl(
         s: SdlState,
@@ -68,7 +68,7 @@ impl XboxReport {
 }
 
 /// Plain negation would overflow for the lowest value.
-fn invert(v: i16) -> i16 {
+pub(super) fn invert(v: i16) -> i16 {
     v.checked_neg().unwrap_or(i16::MAX)
 }
 
@@ -126,7 +126,7 @@ mod tests {
     use super::*;
 
     fn left(x: i16, y: i16, deadzone: f64, s: StickSettings) -> (i16, i16) {
-        let r = XboxReport::from_sdl(
+        let r = PadReport::from_sdl(
             SdlState {
                 left: (x, y),
                 ..Default::default()

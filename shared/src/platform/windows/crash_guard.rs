@@ -15,13 +15,15 @@ use windows_sys::Win32::System::Threading::{
 };
 
 use super::super::INSTANCE_NAME;
-use super::create_hider;
+use super::{create_hider, helper};
 use crate::engine::instance::SingleInstance;
+use crate::engine::replug::{Hold, Replug};
 
 const RUN_ONCE: &str = r"Software\Microsoft\Windows\CurrentVersion\RunOnce";
-const RUN_ONCE_VALUE: &str = "RsControllerRestore";
+const RUN_ONCE_VALUE: &str = "RsVirtualControllerRestore";
 const GUARD: &str = "--guard";
 const RESTORE: &str = "--restore";
+const UNINSTALL: &str = "--uninstall";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 static HELPER: Mutex<Option<Child>> = Mutex::new(None);
@@ -47,14 +49,36 @@ pub fn protect(hiding: bool) {
     *PROBLEM.lock().unwrap_or_else(PoisonError::into_inner) = at_sign_in.and(helper).err();
 }
 
-/// Runs the clean-up instead of the app if that is what the arguments ask for.
+/// Runs the clean-up, or changes the helper service, instead of the app if the arguments ask for it.
 #[must_use]
 pub fn run_maintenance(args: &[String], data_dir: &Path) -> bool {
     match args {
         [guard, id] if guard == GUARD => wait_for_exit(id),
         [restore] if restore == RESTORE => {}
+        [uninstall] if uninstall == UNINSTALL => {
+            // The uninstaller stops if a gamepad is still hidden: nothing could show it afterwards.
+            let clean = restore(data_dir, Duration::from_secs(5)) && forget(data_dir);
+            std::process::exit(i32::from(!clean));
+        }
+        [install] if install == helper::INSTALL => {
+            helper::install();
+            return true;
+        }
+        [remove] if remove == helper::REMOVE => {
+            helper::remove();
+            return true;
+        }
         _ => return false,
     }
+    if !restore(data_dir, Duration::from_secs(120)) {
+        // Windows removes the entry before running it, so an unfinished clean-up has to ask again.
+        let _ = restore_at_sign_in(true);
+    }
+    true
+}
+
+/// Shows what a dead copy left hidden. False if something still is.
+fn restore(data_dir: &Path, patience: Duration) -> bool {
     let create = || {
         create_hider(
             data_dir,
@@ -63,16 +87,23 @@ pub fn run_maintenance(args: &[String], data_dir: &Path) -> bool {
             }),
         )
     };
+    let hidden = create().hidden();
     let restored = SingleInstance::new(INSTANCE_NAME).restore_after_crash(
         create,
-        Duration::from_secs(120),
+        patience,
         Duration::from_secs(1),
     );
-    if !restored {
-        // Windows removes the entry before running it, so an unfinished clean-up has to ask again.
-        let _ = restore_at_sign_in(true);
+    // Programs only look for controllers when one arrives.
+    if restored && !hidden.is_empty() {
+        helper::Helper.replug(&hidden, Hold::Brief);
     }
-    true
+    restored
+}
+
+/// Leaves no trace of this app in `HidHide`. Fine if that is not installed.
+fn forget(data_dir: &Path) -> bool {
+    let mut hider = create_hider(data_dir, Box::new(|_| {}));
+    hider.forget_this_app() || hider.last_error().is_none()
 }
 
 fn start_helper() -> Result<(), String> {

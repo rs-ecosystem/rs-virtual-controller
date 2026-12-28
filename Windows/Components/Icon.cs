@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 
-namespace RsController.Components;
+namespace RsVirtualController.Components;
 
 /// <summary>A Lucide icon by name (see tools/lucide-icons.txt), drawn in the text colour around it.</summary>
 public sealed class Icon : Control

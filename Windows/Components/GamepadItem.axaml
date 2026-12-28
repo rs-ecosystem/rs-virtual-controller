@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RsVirtualController.Components" x:Class="RsVirtualController.Components.GamepadItem">
+  <Panel>
+    <RadioButton x:Name="Select" Theme="{StaticResource GamepadItem}" GroupName="gamepad">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <c:Icon NameOfIcon="gamepad-2" Width="20" Height="20" VerticalAlignment="Top" Margin="0,1,0,0" />
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock x:Name="NameText" Classes="sm medium" TextTrimming="CharacterEllipsis" MaxLines="2" />
+          <TextBlock x:Name="ConnectionText" Classes="xs muted" />
+          <TextBlock x:Name="SerialText" Classes="xs muted" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,3,0,0">
+            <Ellipse x:Name="Dot" Width="8" Height="8" VerticalAlignment="Center" />
+            <TextBlock x:Name="StatusText" Classes="xs medium" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </RadioButton>
+    <!-- Beside the status, above the item, so it opens without selecting. -->
+    <Button x:Name="TroubleButton" Classes="ghost sm" Width="28" Padding="0" Margin="0,0,4,4"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom">
+      <Button.Flyout>
+        <Flyout Placement="RightEdgeAlignedTop" FlyoutPresenterClasses="popover">
+          <StackPanel x:Name="TroubleList" Spacing="14" Width="280" />
+        </Flyout>
+      </Button.Flyout>
+      <c:Icon x:Name="TroubleIcon" />
+    </Button>
+  </Panel>
+</UserControl>

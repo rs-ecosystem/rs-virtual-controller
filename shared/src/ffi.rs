@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
+use std::time::Duration;
 
 use crux_core::Core;
 use crux_core::bridge::{Bridge, EffectId};
@@ -19,7 +20,14 @@ pub fn begin(args: Vec<String>, data_dir: String) -> bool {
     if platform::run_maintenance(&args, Path::new(&data_dir)) {
         return false;
     }
-    let Some(ownership) = SingleInstance::new(platform::INSTANCE_NAME).try_start() else {
+    // The copy that started this one gives the controllers back before it ends.
+    let patience = if args.iter().any(|a| a == "--relaunched") {
+        Duration::from_secs(30)
+    } else {
+        Duration::ZERO
+    };
+    let instance = SingleInstance::new(platform::INSTANCE_NAME);
+    let Some(ownership) = instance.try_start(patience) else {
         return false;
     };
     // Held until the process ends, when the system releases it.
@@ -27,12 +35,16 @@ pub fn begin(args: Vec<String>, data_dir: String) -> bool {
     true
 }
 
-/// True if the arguments ask for crash clean-up, so a second start is not one by the player.
+/// True if the arguments ask for a background job, so a second start is not one by the player.
 #[boltffi::export]
 #[must_use]
 pub fn is_maintenance(args: Vec<String>) -> bool {
-    args.first()
-        .is_some_and(|a| a == "--guard" || a == "--restore")
+    args.first().is_some_and(|a| {
+        matches!(
+            a.as_str(),
+            "--guard" | "--restore" | "--uninstall" | "--install-helper" | "--remove-helper"
+        )
+    })
 }
 
 #[boltffi::export]
@@ -48,7 +60,7 @@ impl CoreFfi {
     pub fn new(data_dir: String) -> Self {
         let engine = Engine::for_this_pc(&PathBuf::from(data_dir));
         #[cfg(debug_assertions)]
-        if std::env::var_os("RS_CONTROLLER_DEMO").is_some() {
+        if std::env::var_os("RS_VIRTUAL_CONTROLLER_DEMO").is_some() {
             crate::engine::demo::run_moving_pad();
         }
         Self {

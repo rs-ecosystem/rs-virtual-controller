@@ -2,14 +2,16 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <AssemblyName>RsController</AssemblyName>
-    <RootNamespace>RsController</RootNamespace>
+    <AssemblyName>RsVirtualController</AssemblyName>
+    <RootNamespace>RsVirtualController</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.2.0</Version>
-    <Product>Rs Controller</Product>
-    <AssemblyTitle>Rs Controller</AssemblyTitle>
+    <!-- The version is the one in Cargo.toml. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../Cargo.toml')), '(?m)^version = "([0-9.]+)"').Groups[1].Value)</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Rs Virtual Controller</Product>
+    <AssemblyTitle>Rs Virtual Controller</AssemblyTitle>
     <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>

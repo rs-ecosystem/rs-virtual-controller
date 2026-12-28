@@ -1,74 +1,96 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:c="using:RsController.Components" x:Class="RsController.MainWindow"
-        Title="Rs Controller" Icon="/Assets/icon.ico"
+        xmlns:c="using:RsVirtualController.Components" x:Class="RsVirtualController.MainWindow"
+        Title="Rs Virtual Controller" Icon="/Assets/icon.ico"
         Width="1000" Height="760" MinWidth="860" MinHeight="520" WindowStartupLocation="CenterScreen">
-  <Grid ColumnDefinitions="240,*">
+  <Grid ColumnDefinitions="264,*">
     <Border Background="{DynamicResource Sidebar}" BorderBrush="{DynamicResource SidebarBorder}" BorderThickness="0,0,1,0" Padding="12,20,12,12">
-      <Grid RowDefinitions="Auto,*,Auto">
-        <StackPanel Spacing="20">
-          <StackPanel Orientation="Horizontal" Spacing="10" Margin="8,0">
-            <c:BrandMark Width="24" Height="24" />
-            <TextBlock Classes="heading" Text="Rs Controller" VerticalAlignment="Center" />
-          </StackPanel>
-          <RadioButton x:Name="ControllersTab" Theme="{StaticResource NavItem}" GroupName="tab">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <c:Icon NameOfIcon="gamepad-2" VerticalAlignment="Center" /><TextBlock Text="Kontroler" VerticalAlignment="Center" />
-            </StackPanel>
-          </RadioButton>
+      <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="8,0">
+          <c:BrandMark Width="24" Height="24" />
+          <TextBlock Classes="heading" Text="Rs Virtual Controller" VerticalAlignment="Center" />
         </StackPanel>
-        <RadioButton x:Name="SettingsTab" Grid.Row="2" Theme="{StaticResource NavItem}" GroupName="tab">
+        <TextBlock x:Name="GamepadsLabel" Grid.Row="1" Classes="xs medium muted" Margin="8,24,8,8" />
+        <ScrollViewer Grid.Row="2">
+          <StackPanel>
+            <StackPanel x:Name="Gamepads" Spacing="4" />
+            <TextBlock x:Name="NoGamepads" Classes="sm muted" Margin="8,0" />
+          </StackPanel>
+        </ScrollViewer>
+        <RadioButton x:Name="SettingsTab" Grid.Row="3" Theme="{StaticResource NavItem}" GroupName="gamepad" Margin="0,8,0,0">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <c:Icon NameOfIcon="settings" VerticalAlignment="Center" /><TextBlock Text="Pengaturan" VerticalAlignment="Center" />
+            <c:Icon NameOfIcon="settings" VerticalAlignment="Center" /><TextBlock x:Name="SettingsTabText" VerticalAlignment="Center" />
           </StackPanel>
         </RadioButton>
       </Grid>
     </Border>
 
-    <ScrollViewer x:Name="ControllersPage" Grid.Column="1" Padding="40,32">
-      <StackPanel Spacing="20" MaxWidth="720">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-          <StackPanel Spacing="2">
-            <TextBlock x:Name="PageTitle" Classes="title" />
-            <TextBlock x:Name="PageSubtitle" Classes="sm muted" />
+    <Grid x:Name="ControllersPage" Grid.Column="1" RowDefinitions="*,Auto">
+      <ScrollViewer x:Name="Scroller" Padding="40,32">
+        <StackPanel Spacing="20" MaxWidth="720">
+          <c:NoticeList x:Name="Notices" />
+          <ContentControl x:Name="Page" HorizontalContentAlignment="Stretch" />
+          <Border x:Name="EmptyState" Classes="card" Padding="20,72">
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+              <c:Icon NameOfIcon="gamepad-2" Width="32" Height="32" Foreground="{DynamicResource MutedForeground}" Margin="0,0,0,8" />
+              <TextBlock x:Name="EmptyTitle" Classes="heading" TextAlignment="Center" />
+              <TextBlock x:Name="EmptyText" Classes="sm muted" TextAlignment="Center" MaxWidth="400" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <!-- Stays in sight while the long list of controls is scrolled. -->
+      <Border x:Name="PickBar" Grid.Row="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="40,12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="720" MinHeight="32">
+          <StackPanel VerticalAlignment="Center" Spacing="2">
+            <TextBlock x:Name="PickPrompt" Classes="sm medium" />
+            <TextBlock x:Name="PickMessage" Classes="sm muted" />
           </StackPanel>
-          <ToggleButton x:Name="ActiveSwitch" Grid.Column="1" Theme="{StaticResource Switch}" VerticalAlignment="Top" Margin="0,6"
-                        ToolTip.Tip="Aktifkan atau matikan Rs Controller" AutomationProperties.Name="Ubah kontroler jadi Xbox" />
+          <Button x:Name="CancelPick" Grid.Column="1" Classes="outline sm" VerticalAlignment="Center" Focusable="False" />
         </Grid>
-        <StackPanel x:Name="Notices" Spacing="12" />
-        <Border x:Name="EmptyState" Classes="card" Padding="20,56">
-          <StackPanel Spacing="6" HorizontalAlignment="Center">
-            <c:Icon NameOfIcon="gamepad-2" Width="32" Height="32" Foreground="{DynamicResource MutedForeground}" Margin="0,0,0,8" />
-            <TextBlock x:Name="EmptyTitle" Classes="heading" TextAlignment="Center" />
-            <TextBlock x:Name="EmptyText" Classes="sm muted" TextAlignment="Center" MaxWidth="400" />
-          </StackPanel>
-        </Border>
-        <StackPanel x:Name="Cards" Spacing="16" />
-      </StackPanel>
-    </ScrollViewer>
+      </Border>
+    </Grid>
 
     <ScrollViewer x:Name="SettingsPage" Grid.Column="1" Padding="40,32">
       <StackPanel Spacing="20" MaxWidth="640">
-        <TextBlock Classes="title" Text="Pengaturan" />
+        <TextBlock x:Name="SettingsTitle" Classes="title" />
         <StackPanel x:Name="ControllerSettings" Spacing="8">
-          <TextBlock Classes="xs medium muted" Text="Kontroler" />
+          <TextBlock x:Name="VirtualTitle" Classes="xs medium muted" />
           <Border Classes="group">
-            <c:SwitchRow x:Name="HideOriginal" Title="Sembunyikan kontroler asli dari game"
-                         Detail="Mencegah satu tekanan terbaca dua kali. Perlu HidHide." />
+            <StackPanel>
+              <c:SwitchRow x:Name="Active" Title="Rs Virtual Controller" />
+              <Border Classes="separator" />
+              <c:SwitchRow x:Name="HideOriginal" />
+              <Border Classes="separator" />
+              <c:SwitchRow x:Name="Helper" />
+            </StackPanel>
           </Border>
         </StackPanel>
         <StackPanel Spacing="8">
-          <TextBlock Classes="xs medium muted" Text="Aplikasi" />
+          <TextBlock x:Name="AppTitle" Classes="xs medium muted" />
           <Border Classes="group">
             <StackPanel>
-              <c:SwitchRow x:Name="Autostart" Title="Buka saat Windows menyala" Detail="Berjalan di baki sistem tanpa membuka jendela." />
+              <c:SwitchRow x:Name="Autostart" />
               <Border x:Name="AutostartSeparator" Classes="separator" />
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14,10">
-                <TextBlock Classes="sm" Text="Tema" VerticalAlignment="Center" />
+                <TextBlock x:Name="LanguageTitle" Classes="sm" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Background="{DynamicResource Muted}" CornerRadius="{StaticResource RadiusLg}" Padding="3" Height="32">
+                  <!-- Each in its own language, so it can be found from any other. -->
+                  <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="English" Theme="{StaticResource Segment}" GroupName="language" Content="English" />
+                    <RadioButton x:Name="Indonesian" Theme="{StaticResource Segment}" GroupName="language" Content="Indonesia" />
+                    <RadioButton x:Name="Chinese" Theme="{StaticResource Segment}" GroupName="language" Content="中文" />
+                    <RadioButton x:Name="Japanese" Theme="{StaticResource Segment}" GroupName="language" Content="日本語" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Classes="separator" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14,10">
+                <TextBlock x:Name="ThemeTitle" Classes="sm" VerticalAlignment="Center" />
                 <Border Grid.Column="1" Background="{DynamicResource Muted}" CornerRadius="{StaticResource RadiusLg}" Padding="3" Height="32">
                   <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="ThemeSystem" Theme="{StaticResource Segment}" GroupName="theme" Content="Sistem" />
-                    <RadioButton x:Name="ThemeLight" Theme="{StaticResource Segment}" GroupName="theme" Content="Terang" />
-                    <RadioButton x:Name="ThemeDark" Theme="{StaticResource Segment}" GroupName="theme" Content="Gelap" />
+                    <RadioButton x:Name="ThemeSystem" Theme="{StaticResource Segment}" GroupName="theme" />
+                    <RadioButton x:Name="ThemeLight" Theme="{StaticResource Segment}" GroupName="theme" />
+                    <RadioButton x:Name="ThemeDark" Theme="{StaticResource Segment}" GroupName="theme" />
                   </StackPanel>
                 </Border>
               </Grid>
@@ -76,14 +98,23 @@
           </Border>
         </StackPanel>
         <StackPanel Spacing="8">
-          <TextBlock Classes="xs medium muted" Text="Bantuan" />
+          <TextBlock x:Name="HelpTitle" Classes="xs medium muted" />
           <Border Classes="group">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14,12">
               <StackPanel Spacing="2">
-                <TextBlock Classes="sm" Text="Laporan kontroler" />
-                <TextBlock Classes="xs muted" Text="Berisi cara Windows mengenali kontrolermu. Sertakan saat meminta bantuan." />
+                <TextBlock x:Name="ReportTitle" Classes="sm" />
+                <TextBlock x:Name="ReportDetail" Classes="xs muted" />
               </StackPanel>
               <Button x:Name="CopyReport" Grid.Column="1" Classes="outline sm" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <Border x:Name="UninstallGroup" Classes="group" Margin="0,4,0,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14,12">
+              <StackPanel Spacing="2">
+                <TextBlock x:Name="UninstallTitle" Classes="sm" />
+                <TextBlock x:Name="UninstallDetail" Classes="xs muted" />
+              </StackPanel>
+              <Button x:Name="Uninstall" Grid.Column="1" Classes="outline sm" Foreground="{DynamicResource Destructive}" VerticalAlignment="Center" />
             </Grid>
           </Border>
           <TextBlock x:Name="VersionText" Classes="xs muted" Margin="0,4,0,0" />

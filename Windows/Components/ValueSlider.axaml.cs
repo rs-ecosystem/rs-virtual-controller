@@ -1,7 +1,7 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
 
-namespace RsController.Components;
+namespace RsVirtualController.Components;
 
 /// <summary>A titled percentage slider in a grouped list.</summary>
 public partial class ValueSlider : UserControl

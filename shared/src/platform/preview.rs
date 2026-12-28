@@ -5,8 +5,11 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use super::Driver;
+use crate::domain::settings::Language;
 use crate::engine::hider::DeviceHider;
+use crate::engine::identity::{ByPath, Identify};
 use crate::engine::pads::{PadFactory, PreviewPads};
+use crate::engine::replug::{NoReplug, Replug};
 
 pub const CONVERTS: bool = false;
 
@@ -19,8 +22,13 @@ pub fn hider(_data_dir: &Path) -> Option<DeviceHider> {
     None
 }
 #[must_use]
-pub fn hidhide_installed() -> bool {
-    false
+pub fn replugger() -> Box<dyn Replug> {
+    Box::new(NoReplug)
+}
+pub fn set_helper(_install: bool) {}
+#[must_use]
+pub fn identifier() -> Box<dyn Identify> {
+    Box::new(ByPath)
 }
 #[must_use]
 pub fn autostart() -> bool {
@@ -54,3 +62,14 @@ impl OsLock {
         Some(Self(file))
     }
 }
+
+#[must_use]
+pub fn installed_language() -> Option<Language> {
+    None
+}
+
+#[must_use]
+pub fn can_uninstall() -> bool {
+    false
+}
+pub fn uninstall() {}

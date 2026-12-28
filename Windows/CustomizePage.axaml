@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RsVirtualController.Components" x:Class="RsVirtualController.CustomizePage">
+  <StackPanel Spacing="20">
+    <c:PageHeader x:Name="Header" />
+    <TextBlock x:Name="GuessText" Classes="sm muted" />
+    <Border Classes="card">
+      <c:PadPicture x:Name="Pad" HorizontalAlignment="Center" MaxWidth="400" />
+    </Border>
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+      <StackPanel x:Name="LeftColumn" Spacing="16" />
+      <StackPanel x:Name="RightColumn" Grid.Column="1" Spacing="16" />
+    </Grid>
+    <TextBlock x:Name="Hint" Classes="xs muted" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button x:Name="DoneButton" />
+      <Button x:Name="ResetAllButton" Classes="outline" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,8 +1,12 @@
 //! What the player chose. The JSON names match version 0.1, so its settings file keeps working.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
+
+use super::calibration::Calibration;
+use super::mapping::Bindings;
+use super::output::OutputKind;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
@@ -32,15 +36,15 @@ impl Default for StickSettings {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ControllerSettings {
-    /// A layout recorded by the player.
+    /// A whole layout recorded by the player, from versions before 0.4.
     pub mapping: Option<String>,
-    /// `None` means the app decides.
-    pub enabled: Option<bool>,
+    /// What games see this controller as.
+    pub output: OutputKind,
     pub deadzone: f64,
     /// Passes the vibration games ask for on to the controller.
     pub vibration: bool,
-    /// Single-button changes on top of the layout; see [`super::button_changes`].
-    pub buttons: BTreeMap<String, String>,
+    /// The player's mapping on top of the layout; see [`super::mapping`].
+    pub buttons: Bindings,
     pub left_stick: StickSettings,
     pub right_stick: StickSettings,
 }
@@ -49,10 +53,10 @@ impl Default for ControllerSettings {
     fn default() -> Self {
         Self {
             mapping: None,
-            enabled: None,
+            output: OutputKind::Xbox,
             deadzone: 0.08,
             vibration: true,
-            buttons: BTreeMap::new(),
+            buttons: Bindings::new(),
             left_stick: StickSettings::default(),
             right_stick: StickSettings::default(),
         }
@@ -68,13 +72,29 @@ pub enum Theme {
     Dark,
 }
 
+/// The languages of the app. English unless the player or the installer says otherwise.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Language {
+    #[default]
+    English,
+    Indonesian,
+    Chinese,
+    Japanese,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct AppSettings {
     /// The main switch. While false the app leaves every controller alone.
     pub active: bool,
     pub hide_original: bool,
+    /// The controllers that have a virtual one, by device. All others are left to the games.
+    pub activated: BTreeSet<String>,
     pub theme: Theme,
+    /// None until the player picks one.
+    pub language: Option<Language>,
+    /// By device, like `activated`.
+    pub calibrations: BTreeMap<String, Calibration>,
     /// By SDL GUID, which identifies the model.
     pub controllers: BTreeMap<String, ControllerSettings>,
 }
@@ -84,7 +104,10 @@ impl Default for AppSettings {
         Self {
             active: true,
             hide_original: true,
+            activated: BTreeSet::new(),
             theme: Theme::System,
+            language: None,
+            calibrations: BTreeMap::new(),
             controllers: BTreeMap::new(),
         }
     }
@@ -104,9 +127,11 @@ mod tests {
         let s: AppSettings = serde_json::from_str(old).unwrap();
         assert!(s.active && !s.hide_original);
         let c = &s.controllers["0300abcd"];
-        assert_eq!((c.enabled, c.buttons["a"].as_str()), (Some(true), "b1"));
+        assert_eq!((c.deadzone, c.buttons["a"].as_str()), (0.12, "b1"));
+        // Which controllers to convert was a choice per model then; now it is made per controller.
+        assert!(s.activated.is_empty());
         // Files from before the setting existed keep vibrating.
-        assert!(c.vibration);
+        assert!(c.vibration && c.output == OutputKind::Xbox);
         assert!(c.left_stick.invert_y && c.right_stick == StickSettings::default());
         assert_eq!(
             serde_json::from_str::<AppSettings>(&serde_json::to_string(&s).unwrap()).unwrap(),

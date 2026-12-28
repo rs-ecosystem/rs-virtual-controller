@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 
-namespace RsController.Components;
+namespace RsVirtualController.Components;
 
 /// <summary>The "RS" mark of the Rs apps, in the text colour around it.</summary>
 public sealed class BrandMark : Control

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""rs-mark.svg + the controller shape -> app-icon-{dark,light}.svg and Windows/Assets/icon.ico.
+"""rs-mark.svg + the controller shape -> app-icon-{dark,light}.svg, Windows/Assets/icon.ico and
+installer/side.bmp.
 
 Needs rsvg-convert (librsvg). Run from anywhere.
 """
 import re
 import struct
 import subprocess
+import zlib
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -52,3 +54,36 @@ for size, png in images:
     header += struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(png), offset)
     offset += len(png)
 (here.parent.parent / "Windows/Assets/icon.ico").write_bytes(header + b"".join(png for _, png in images))
+
+
+def bitmap(png):
+    """An opaque PNG as a 24-bit BMP, the only format the installer reads."""
+    width, height = struct.unpack(">II", png[16:24])
+    n = {2: 3, 6: 4}[png[25]]  # bytes for each pixel: RGB or RGBA
+    data, at = b"", 8
+    while at < len(png):
+        length, kind = struct.unpack(">I4s", png[at:at + 8])
+        data += png[at + 8:at + 8 + length] if kind == b"IDAT" else b""
+        at += length + 12
+    raw, stride, above, rows = zlib.decompress(data), width * n, bytearray(width * n), []
+    for y in range(height):
+        start = y * (stride + 1)
+        method, row = raw[start], bytearray(raw[start + 1:start + 1 + stride])
+        for i in range(stride):
+            a, b, c = row[i - n] if i >= n else 0, above[i], above[i - n] if i >= n else 0
+            paeth = min((abs(b - c), 0, a), (abs(a - c), 1, b), (abs(a + b - 2 * c), 2, c))[2]
+            row[i] = (row[i] + (0, a, b, (a + b) // 2, paeth)[method]) & 255
+        above = row
+        line = b"".join(bytes((row[i + 2], row[i + 1], row[i])) for i in range(0, stride, n))
+        rows.append(line + bytes(-len(line) % 4))
+    pixels = b"".join(reversed(rows))
+    return (struct.pack("<2sIII", b"BM", 54 + len(pixels), 0, 54)
+            + struct.pack("<IiiHHIIiiII", 40, width, height, 1, 24, 0, len(pixels), 5669, 5669, 0, 0) + pixels)
+
+
+# Beside the text on the last page of the installer: 164 x 314, twice as large for sharp screens.
+inner = re.search(r"<g .*</g>", icon(DARK, 1.0, 400, 44, 0))[0]
+side = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 314"><rect width="164" height="314" fill="{DARK[0]}"/>'
+        f'<g transform="translate(22,97) scale({120 / 1024})">{inner}</g></svg>')
+png = subprocess.run(["rsvg-convert", "-w", "328", "-h", "628"], input=side.encode(), check=True, capture_output=True).stdout
+(here.parent.parent / "installer/side.bmp").write_bytes(bitmap(png))

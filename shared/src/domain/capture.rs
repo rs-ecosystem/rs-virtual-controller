@@ -3,11 +3,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use serde::{Deserialize, Serialize};
+
 const PRESS: i32 = 20000;
 const RELEASE: i32 = 10000;
 
 /// Raw controller state, before any mapping.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RawState {
     pub axes: Vec<i16>,
     pub buttons: Vec<bool>,
@@ -18,7 +20,7 @@ pub struct RawState {
 pub enum Kind {
     Button,
     Trigger,
-    /// Pushed in the direction that counts as positive.
+    /// One direction of a stick.
     Stick,
 }
 
@@ -100,12 +102,6 @@ impl Capture {
             .peaks
             .iter()
             .max_by_key(|(i, v)| (v.abs(), std::cmp::Reverse(**i)));
-        if kind == Kind::Stick {
-            return main
-                .map(|(i, v)| format!("a{i}{}", if *v < 0 { "~" } else { "" }))
-                .into_iter()
-                .collect();
-        }
         let mut found: Vec<String> = self
             .buttons
             .first()
@@ -118,11 +114,7 @@ impl Capture {
         );
         if let Some((&axis, &peak)) = main {
             // Many pads report L2/R2 as a button and an analog axis at once. The axis is the better trigger.
-            let place = if kind == Kind::Trigger {
-                0
-            } else {
-                found.len()
-            };
+            let place = if kind == Kind::Button { found.len() } else { 0 };
             found.insert(place, self.pressed_axis(axis, peak));
         }
         found

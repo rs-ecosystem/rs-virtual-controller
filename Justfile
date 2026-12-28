@@ -1,4 +1,4 @@
-# Rs Controller: Rust core (Crux) + Windows shell (Avalonia)
+# Rs Virtual Controller: Rust core (Crux) + Windows shell (Avalonia)
 
 export RS_ROOT := justfile_directory()
 
@@ -10,12 +10,12 @@ setup:
 
 # core unit tests, and the engine against simulated controllers
 test:
-    . scripts/env.sh && cargo test -p shared
+    . scripts/env.sh && cargo test -p shared -p windows-devices
 
 # lint the core for macOS and Windows
 lint:
-    . scripts/env.sh && cargo fmt --check && cargo clippy -p shared --all-targets
-    . scripts/env.sh && XWIN_ARCH=x86_64 cargo xwin clippy -p shared --lib --target x86_64-pc-windows-msvc
+    . scripts/env.sh && cargo fmt --all --check && cargo clippy -p shared --all-targets
+    . scripts/env.sh && XWIN_ARCH=x86_64 cargo xwin clippy -p shared --lib -p rs-virtual-controller-helper -p windows-devices --target x86_64-pc-windows-msvc
 
 # C# bindings and types; after any change to Event, Effect or ViewModel
 generate:
@@ -25,7 +25,11 @@ generate:
 preview:
     scripts/preview.sh
 
-# dist/RsController.exe
+# set the version everywhere: just bump patch|minor|major|<x.y.z>
+bump version:
+    scripts/bump.sh {{version}}
+
+# the installer, dist/RsVirtualController-Setup-<version>.exe
 windows:
     scripts/windows.sh
 

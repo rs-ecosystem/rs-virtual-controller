@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RsController.Components.ValueSlider">
+  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="14,12">
+    <TextBlock x:Name="TitleText" Classes="sm" VerticalAlignment="Center" />
+    <Slider x:Name="Slider" Grid.Column="1" VerticalAlignment="Center" />
+    <TextBlock x:Name="ValueText" Grid.Column="2" Classes="sm muted" MinWidth="42" TextAlignment="Right" VerticalAlignment="Center" />
+  </Grid>
+</UserControl>

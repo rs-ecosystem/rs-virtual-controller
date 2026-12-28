@@ -1,0 +1,8 @@
+[toolchain]
+channel = "stable"
+targets = [
+    # Windows (the shipped app)
+    "x86_64-pc-windows-msvc",
+    # Apple (tests and the preview window)
+    "aarch64-apple-darwin",
+]

@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RsController.Components" x:Class="RsController.ControllerCard">
+  <Border Classes="card">
+    <StackPanel Spacing="20">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="4">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock x:Name="NameText" Classes="heading" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="360" />
+            <Border x:Name="PlayerBadge" Classes="badge">
+              <TextBlock x:Name="PlayerText" Classes="xs medium" VerticalAlignment="Center" />
+            </Border>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse x:Name="StatusDot" Width="8" Height="8" VerticalAlignment="Center" />
+            <TextBlock x:Name="StatusText" Classes="sm muted" />
+          </StackPanel>
+        </StackPanel>
+        <ToggleButton x:Name="ConvertSwitch" Grid.Column="1" Theme="{StaticResource Switch}" VerticalAlignment="Top" Margin="0,3"
+                      ToolTip.Tip="Ubah kontroler ini jadi Xbox" AutomationProperties.Name="Ubah kontroler ini jadi Xbox" />
+      </Grid>
+
+      <c:PadPicture x:Name="Pad" HorizontalAlignment="Center" MaxWidth="420" />
+
+      <!-- Live -->
+      <StackPanel x:Name="LivePanel" Spacing="12">
+        <TextBlock x:Name="GuessText" Classes="sm muted" />
+        <Border Classes="group">
+          <StackPanel>
+            <c:ValueSlider x:Name="Deadzone" Title="Deadzone stik" Minimum="0" Maximum="40" />
+            <Border Classes="separator" />
+            <c:SwitchRow x:Name="Vibration" Title="Getaran" Detail="Kontroler bergetar saat game memintanya." />
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="CustomizeButton" Content="Sesuaikan" />
+          <Button x:Name="WizardButton" Classes="outline" Content="Atur semua tombol" />
+          <Button x:Name="AutomaticButton" Classes="ghost" Content="Pakai susunan otomatis" />
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Button setup wizard -->
+      <StackPanel x:Name="WizardPanel" Spacing="12">
+        <TextBlock x:Name="WizardStep" Classes="sm muted" />
+        <TextBlock x:Name="WizardPrompt" Classes="title" />
+        <TextBlock x:Name="WizardMessage" Classes="sm" Foreground="{DynamicResource Destructive}" />
+        <Border Height="4" CornerRadius="2" Background="{DynamicResource Muted}">
+          <Border x:Name="WizardProgress" CornerRadius="2" Background="{DynamicResource Primary}" HorizontalAlignment="Left" />
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+          <Button x:Name="SkipButton" Classes="outline" Content="Lewati" Focusable="False" />
+          <Button x:Name="CancelWizardButton" Classes="ghost" Content="Batal" Focusable="False" />
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Customize -->
+      <StackPanel x:Name="CustomizePanel" Spacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="46">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock x:Name="PickPrompt" Classes="heading" />
+            <TextBlock x:Name="PickMessage" Classes="sm muted" />
+          </StackPanel>
+          <Button x:Name="CancelPickButton" Grid.Column="1" Classes="outline" Content="Batal" VerticalAlignment="Center" Focusable="False" />
+        </Grid>
+        <Border x:Name="ChangesGroup" Classes="group"><StackPanel x:Name="ChangeRows" /></Border>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+          <c:StickGroup x:Name="LeftStick" Title="Stik kiri" />
+          <c:StickGroup x:Name="RightStick" Grid.Column="1" Title="Stik kanan" />
+        </Grid>
+        <TextBlock Classes="xs muted" Text="Sensitivitas rendah lebih halus di dekat tengah, yang tinggi lebih cepat bereaksi. Dorongan penuh selalu memberi kecepatan penuh." />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="DoneButton" Content="Selesai" />
+          <Button x:Name="ResetAllButton" Classes="outline" Content="Reset semua perubahan" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

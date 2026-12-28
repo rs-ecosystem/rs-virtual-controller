@@ -1,0 +1,4 @@
+# Written by the code generators; nothing to fix by hand.
+[generated/**.cs]
+dotnet_diagnostic.CS8618.severity = none
+dotnet_diagnostic.CS8714.severity = none

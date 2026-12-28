@@ -1,0 +1,24 @@
+[workspace]
+members = ["shared"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.90"
+
+[workspace.dependencies]
+anyhow = "1"
+# BoltFFI crate and `boltffi_cli` must be the exact same version.
+boltffi = "=0.33.1"
+crux_core = "0.20"
+serde = "1"
+
+# Line numbers are enough for backtraces; full debug info fills the disk.
+[profile.dev]
+debug = "line-tables-only"
+
+# Release builds: smaller, faster core.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

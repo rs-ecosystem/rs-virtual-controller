@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RsController.Components.SwitchRow">
+  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="14,12" MinHeight="21">
+    <StackPanel Spacing="2" VerticalAlignment="Center">
+      <TextBlock x:Name="TitleText" Classes="sm" />
+      <TextBlock x:Name="DetailText" Classes="xs muted" IsVisible="False" />
+    </StackPanel>
+    <ToggleButton x:Name="Toggle" Grid.Column="1" Theme="{StaticResource Switch}" />
+  </Grid>
+</UserControl>

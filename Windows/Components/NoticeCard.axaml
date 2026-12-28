@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RsController.Components" x:Class="RsController.Components.NoticeCard">
+  <Border Classes="card" Padding="16">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+      <c:Icon x:Name="Sign" VerticalAlignment="Top" Margin="0,2" />
+      <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+        <TextBlock x:Name="TitleText" Classes="sm medium" />
+        <TextBlock x:Name="BodyText" Classes="sm muted" />
+      </StackPanel>
+      <Button x:Name="ActionButton" Grid.Column="2" Classes="sm" VerticalAlignment="Center" />
+    </Grid>
+  </Border>
+</UserControl>

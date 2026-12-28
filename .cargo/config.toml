@@ -1,0 +1,4 @@
+# Build the C runtime in, so a clean Windows PC needs no Visual C++ redistributable.
+[target.x86_64-pc-windows-msvc]
+# The linker messages are only about Microsoft debug symbols that are not shipped with the SDK.
+rustflags = ["-C", "target-feature=+crt-static", "-A", "linker_messages"]

@@ -1,0 +1,8 @@
+/target
+/dist
+/.tools
+/shared/native
+Windows/generated
+bin/
+obj/
+.DS_Store

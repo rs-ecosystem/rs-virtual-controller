@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RsController.Components" x:Class="RsController.Components.StickGroup">
+  <StackPanel Spacing="8">
+    <TextBlock x:Name="TitleText" Classes="xs medium muted" />
+    <Border Classes="group">
+      <StackPanel>
+        <c:ValueSlider x:Name="Sensitivity" Title="Sensitivitas" Minimum="50" Maximum="200" Step="5" />
+        <Border Classes="separator" />
+        <c:SwitchRow x:Name="InvertVertical" Title="Balik atas-bawah" />
+        <Border Classes="separator" />
+        <c:SwitchRow x:Name="InvertHorizontal" Title="Balik kiri-kanan" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

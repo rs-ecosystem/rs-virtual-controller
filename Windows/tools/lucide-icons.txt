@@ -1,0 +1,15 @@
+# Lucide icons used in the shell (lucide 0.474.0, the version of the Penpot design).
+# After a change: python3 Windows/tools/gen_lucide.py
+check
+circle-alert
+circle-check
+clipboard-copy
+eye-off
+gamepad-2
+info
+moon
+power
+rotate-ccw
+settings
+sliders-horizontal
+triangle-alert

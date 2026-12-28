@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>RsController</AssemblyName>
+    <RootNamespace>RsController</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Version>0.2.0</Version>
+    <Product>Rs Controller</Product>
+    <AssemblyTitle>Rs Controller</AssemblyTitle>
+    <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- The window finds its controls by name; nothing is created by the XAML loader at run time. -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <!-- Used by the generated types. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" Exclude="Assets/Fonts/OFL.txt" />
+    <Compile Remove="tools/**" />
+  </ItemGroup>
+
+  <!-- The Rust core and SDL3, built by `just windows` or `just preview`. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+    <CoreLibrary>../target/x86_64-pc-windows-msvc/release/shared.dll</CoreLibrary>
+    <SdlLibrary>../shared/native/win-x64/SDL3.dll</SdlLibrary>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != 'win-x64'">
+    <CoreLibrary>../target/debug/libshared.dylib</CoreLibrary>
+    <SdlLibrary>../shared/native/osx-arm64/libSDL3.0.dylib</SdlLibrary>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(CoreLibrary);$(SdlLibrary)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckCore" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(CoreLibrary)')" Text="The Rust core is missing ($(CoreLibrary)). Run `just windows` or `just preview`." />
+  </Target>
+</Project>
